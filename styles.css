@@ -151,12 +151,49 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .final-nombre{font-family:"Bowlby One";font-size:clamp(56px,14vw,120px);line-height:1;margin:14px 0;color:var(--blanco);-webkit-text-stroke:4px var(--negro);paint-order:stroke fill;text-shadow:8px 8px 0 var(--azul)}
 .final-ficha{background:var(--blanco);border:var(--borde);border-radius:18px;padding:16px 20px;box-shadow:var(--sombra);text-align:left;max-width:520px;margin:0 auto 14px}
 .final-ficha p{margin:4px 0}
-.evidencia{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-flow:dense;width:100vw;margin:26px 0 22px calc(50% - 50vw);padding:10px 4vw}
-.evidencia figure{margin:-6px;position:relative;transform:rotate(var(--r));opacity:0}
-.evidencia figure:nth-child(5n+1){grid-column:span 2;grid-row:span 2}
-.evidencia img,.evidencia video{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;border:var(--borde);border-radius:12px;box-shadow:var(--sombra);background:#fff}
-.evidencia figure.boom{animation:explota .9s cubic-bezier(.2,1.3,.5,1) var(--d) forwards}
+.escena{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:max(560px,100svh);display:grid;place-items:center;overflow:hidden}
+.rodea{position:absolute;inset:8px}
+.rodea figure{position:absolute;margin:0;opacity:0;transform:rotate(var(--r))}
+.rodea img,.rodea video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border:var(--borde);border-radius:12px;box-shadow:var(--sombra);background:#fff}
+.rodea figure.boom{animation:explota .9s cubic-bezier(.2,1.3,.5,1) var(--d) forwards}
 @keyframes explota{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1) rotate(0)}12%{opacity:1}to{opacity:1;transform:rotate(var(--r))}}
+.escena-centro{position:relative;z-index:20;text-align:center;padding:0 8px;max-width:min(560px,64vw)}
+.escena-centro h2{margin:0 0 8px;font-size:clamp(20px,3.4vw,34px);background:var(--blanco);display:inline-block;padding:2px 12px;border:3px solid var(--negro);border-radius:10px}
+.escena .final-cara .cara{width:min(34vw,26svh,220px)}
+.escena .final-nombre{font-size:clamp(46px,11vw,110px);margin:10px 0 0}
+.alerta{display:flex;align-items:center;justify-content:center;gap:14px;max-width:640px;margin:26px auto 18px;background:#e3001b;color:#fff;border:var(--borde);border-radius:18px;box-shadow:var(--sombra);padding:16px 22px;font-family:"Bowlby One";font-size:clamp(24px,5.4vw,42px);line-height:1.05;transform:rotate(-2deg);animation:alarma 1s steps(1) infinite}
+.alerta span{flex:none;display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--amar);color:var(--negro);border:3px solid var(--negro)}
+@keyframes alarma{50%{background:#9c0012}}
+.final .sello{display:table;margin:0 auto 10px}
+/* perfil */
+.perfil{position:fixed;inset:0;z-index:60;background:var(--lima);background-image:radial-gradient(#0000001a 1px,transparent 1px);background-size:14px 14px;overflow:hidden}
+.perfil .escena{width:100vw;margin:0;height:100svh;min-height:0}
+.perfil-apodo{font-weight:900;font-size:20px;margin:6px 0 0;color:var(--azul)}
+.perfil-cerrar{position:absolute;top:12px;right:12px;z-index:30}
+button.ficha{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.ficha .ver{display:inline-block;margin-top:10px;font-weight:900;font-size:14px;background:var(--amar);border:3px solid var(--negro);border-radius:999px;padding:3px 10px}
+/* frases que salen por los costados */
+.burbujas{position:fixed;inset:0;pointer-events:none;z-index:70}
+.burbuja{position:absolute;display:flex;align-items:center;gap:8px;background:var(--blanco);border:3px solid var(--negro);border-radius:999px;padding:5px 14px 5px 5px;box-shadow:4px 4px 0 var(--negro);font-weight:900;font-size:clamp(15px,2.4vw,20px);transform:rotate(var(--r));animation:asoma 3.4s cubic-bezier(.3,1.4,.6,1) forwards;max-width:60vw}
+.burbuja .cara{width:44px;border-width:3px;box-shadow:none;flex:none}
+.burbuja.izq{left:-6px;--desde:-120%}
+.burbuja.der{right:-6px;--desde:120%;flex-direction:row-reverse;padding:5px 5px 5px 14px}
+@keyframes asoma{0%{transform:translateX(var(--desde)) rotate(var(--r))}12%,85%{transform:translateX(0) rotate(var(--r))}100%{transform:translateX(var(--desde)) rotate(var(--r))}}
+/* noticiero: duelo */
+.noti-preg{margin:0 0 12px;font-family:"Bowlby One";font-size:clamp(22px,5vw,36px);color:var(--amar);text-align:center}
+.noti-duelo{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,34px)}
+.noti-vs{font-family:"Bowlby One";font-size:clamp(26px,6vw,44px);color:#fff}
+.noti-cand{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .3s,filter .3s,opacity .3s}
+.noti-cand .cara{width:clamp(100px,24vw,170px)}
+.noti-cand b{font-family:"Bowlby One";font-size:clamp(20px,4.4vw,30px)}
+.noti-de{background:#fff;color:#0b1b4d;font-weight:900;border-radius:999px;padding:2px 10px;font-size:14px;text-transform:uppercase}
+.noti-cand.foco{transform:scale(1.08)}
+.noti-x{position:absolute;top:18%;left:50%;transform:translateX(-50%) scale(3);opacity:0;font-style:normal;font-family:"Bowlby One";font-size:clamp(90px,20vw,150px);line-height:1;color:#e3001b;-webkit-text-stroke:3px #fff;transition:all .3s cubic-bezier(.3,1.6,.6,1)}
+.noti-cand.pierde{filter:grayscale(1);opacity:.6}
+.noti-cand.pierde .noti-x{opacity:1;transform:translateX(-50%) scale(1)}
+.noti-gana{position:absolute;top:auto;bottom:-4px;left:50%;transform:translateX(-50%) rotate(-12deg) scale(3);opacity:0;font-family:"Bowlby One";font-size:clamp(26px,6vw,44px);color:#0b8a00;background:#fff;border:5px solid #0b8a00;border-radius:10px;padding:0 12px;transition:all .35s cubic-bezier(.3,1.6,.6,1)}
+.noti-cand.gana{transform:scale(1.12)}
+.noti-cand.gana .noti-gana{opacity:1;transform:translateX(-50%) rotate(-12deg) scale(1)}
 .reglas{padding-top:10px}
 .reglas-pre{display:inline-block;background:#e3001b;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border:3px solid var(--negro);border-radius:999px;animation:titila .8s steps(1) 4}
 .reglas-tit{font-family:"Bowlby One";font-size:clamp(46px,11vw,96px);line-height:.95;margin:14px 0;color:var(--blanco);-webkit-text-stroke:4px var(--negro);paint-order:stroke fill;text-shadow:7px 7px 0 var(--azul);animation:pop2 .5s cubic-bezier(.3,1.6,.6,1)}
@@ -171,6 +208,7 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .final .botones{justify-content:center}
 .confeti{position:fixed;top:-20px;width:12px;height:18px;z-index:50;pointer-events:none;animation:cae linear forwards}
 @keyframes aparece{to{opacity:1}}
+@keyframes aparece2{0%,100%{opacity:0}12%,85%{opacity:1}}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
 
 .sonido{position:fixed;right:12px;bottom:12px;z-index:30;background:var(--blanco);border:3px solid var(--negro);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:44px;box-shadow:3px 3px 0 var(--negro)}
@@ -184,7 +222,9 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 @media(prefers-reduced-motion:reduce){
   .ticker-in,.noti-ticker div{animation-duration:80s}
   .hero-caras .cara{animation:none}
-  .evidencia figure.boom{animation:aparece .6s var(--d) forwards}
+  .rodea figure.boom{animation:aparece .6s var(--d) forwards}
+  .burbuja{animation:aparece2 3.4s forwards}
+  .alerta{animation:none}
   .reglas-tit{animation:none}
 }
 html{overflow-x:clip}

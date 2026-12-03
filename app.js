@@ -15,6 +15,43 @@ function beep(f = 880, d = 0.04, tipo = 'square', vol = 0.06, cuando = 0) {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
   } catch {}
 }
+/* ruidos absurdos */
+function glide(f1, f2, d, tipo = 'sine', vol = 0.08, cuando = 0, f3) {
+  if (!sonidoOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + cuando, o = ac.createOscillator(), g = ac.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f1, t);
+    if (f3) { o.frequency.exponentialRampToValueAtTime(f2, t + d / 2); o.frequency.exponentialRampToValueAtTime(f3, t + d); }
+    else o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch {}
+}
+function ruido(d = .3, vol = .08, cuando = 0, filtro = 1200, q = 1) {
+  if (!sonidoOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + cuando, n = ac.sampleRate * d, buf = ac.createBuffer(1, n, ac.sampleRate), x = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = filtro; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    src.connect(f).connect(g).connect(ac.destination); src.start(t);
+  } catch {}
+}
+const boing = (c = 0) => glide(180, 720, .45, 'sine', .1, c, 260);
+const silbato = (c = 0) => { glide(400, 1800, .5, 'sine', .07, c); glide(1800, 300, .6, 'sine', .07, c + .5); };
+const pedorreta = (c = 0) => { for (let i = 0; i < 9; i++) beep(70 + Math.random() * 40, .06, 'sawtooth', .09, c + i * .045); };
+const pato = (c = 0) => { glide(900, 500, .12, 'square', .05, c); glide(850, 450, .14, 'square', .05, c + .16); };
+const tambor = (d = 1.4, c = 0) => { for (let t = 0; t < d; t += .05) ruido(.05, .05 + t / d * .07, c + t, 200, .8); };
+const aplausos = (c = 0) => { for (let i = 0; i < 40; i++) ruido(.03, .06, c + Math.random() * 1.6, 1500 + Math.random() * 1500, 2); };
+const ohh = (c = 0) => { glide(220, 170, 1.1, 'triangle', .07, c); glide(277, 210, 1.1, 'triangle', .05, c); };
+const sirena = (c = 0) => { for (let i = 0; i < 3; i++) glide(600, 1100, .35, 'sawtooth', .04, c + i * .7, 600); };
+const resorte = (c = 0) => { for (let i = 0; i < 6; i++) glide(300 + i * 80, 900 + i * 80, .08, 'triangle', .05, c + i * .07); };
+const caida = (c = 0) => glide(1400, 80, .9, 'sine', .08, c);
+const ABSURDOS = [boing, silbato, pedorreta, pato, resorte, caida, ohh];
+const absurdo = () => azar(ABSURDOS)();
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
 const bocina = () => { beep(140, 0.35, 'sawtooth', 0.08); beep(110, 0.35, 'sawtooth', 0.08, 0.05); };
 const fanfarria = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.18, 'triangle', 0.09, i * 0.13));
@@ -39,11 +76,62 @@ $('#heroCaras').innerHTML = memes.slice(0, 32).map((m, i) => `
 
 const nada = t => `<span class="vacio">${t}</span>`;
 $('#fichas').innerHTML = GENTE.map((p, i) => `
-  <article class="ficha" style="--r:${[-2, 1.5, -1, 2, -1.5, 1, -2.5, 2, -1][i]}deg">
+  <button type="button" class="ficha" data-perfil="${p.id}" style="--r:${[-2, 1.5, -1, 2, -1.5, 1, -2.5, 2, -1][i]}deg">
     ${cara(p)}
     <h3>${esc(p.nombre)}</h3>
     ${p.apodo ? `<p class="apodo">${esc(p.apodo)}</p>` : ''}
-  </article>`).join('');
+    <span class="ver">Ver fotos (${(p.galeria || []).length})</span>
+  </button>`).join('');
+
+/* fotos alrededor de un centro: salen explotadas desde el medio y lo rodean */
+function rodear(cont, fotos, nombre) {
+  cont.innerHTML = '';
+  if (!fotos.length) return;
+  const lista = []; while (lista.length < Math.max(12, fotos.length)) lista.push(...fotos);
+  const n = Math.max(12, fotos.length), todo = lista.slice(0, n);
+  const W = cont.clientWidth, H = cont.clientHeight;
+  const w = Math.round(Math.max(82, Math.min(170, W * .12, H * .17))), h = Math.round(w * 4 / 3);
+  const aw = Math.max(1, W - w), ah = Math.max(1, H - h), L = 2 * (aw + ah);
+  const off = Math.random() * L;
+  const punto = d => { d = ((d % L) + L) % L;
+    if (d < aw) return [d, 0]; d -= aw; if (d < ah) return [aw, d]; d -= ah; if (d < aw) return [aw - d, ah]; d -= aw; return [0, ah - d]; };
+  cont.innerHTML = todo.map((src, i) => {
+    const [x, y] = punto(off + (i + .5) * L / n + (Math.random() - .5) * L / n * .5);
+    const jx = (Math.random() - .5) * w * .3, jy = (Math.random() - .5) * h * .25;
+    const dx = W / 2 - (x + w / 2), dy = H / 2 - (y + h / 2);
+    return `<figure style="left:${Math.round(x + jx)}px;top:${Math.round(y + jy)}px;width:${w}px;--r:${(Math.random() * 18 - 9).toFixed(1)}deg;--dx:${Math.round(dx)}px;--dy:${Math.round(dy)}px;--d:${(i * .05).toFixed(2)}s;z-index:${1 + (i * 7) % 9}">${medio(src, nombre, true)}</figure>`;
+  }).join('');
+  requestAnimationFrame(() => cont.querySelectorAll('figure').forEach(f => f.classList.add('boom')));
+}
+
+/* perfil: tocás a uno de los 9 y aparecen todas sus fotos */
+function abrirPerfil(id) {
+  const p = POR_ID[id], el = $('#perfil');
+  $('#perfilCara').innerHTML = cara(p); $('#perfilNombre').textContent = p.nombre;
+  $('#perfilApodo').textContent = p.apodo || ''; $('#perfilApodo').hidden = !p.apodo;
+  el.hidden = false; document.body.style.overflow = 'hidden';
+  rodear($('#perfilFotos'), p.galeria || [], p.nombre);
+  if (p.dichos) setTimeout(() => burbuja(p), 700);
+  boing(); $('#perfilCerrar').focus();
+}
+function cerrarPerfil() { $('#perfil').hidden = true; $('#perfilFotos').innerHTML = ''; document.body.style.overflow = ''; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-perfil]'); if (b) abrirPerfil(b.dataset.perfil); });
+$('#perfilCerrar').addEventListener('click', cerrarPerfil);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#perfil').hidden) cerrarPerfil(); });
+
+/* frases que van saliendo por los costados */
+const HABLAN = GENTE.filter(p => p.dichos && p.dichos.length);
+function burbuja(p = azar(HABLAN)) {
+  if (!p) return;
+  const b = document.createElement('div'), izq = Math.random() < .5;
+  b.className = 'burbuja ' + (izq ? 'izq' : 'der');
+  b.style.top = (14 + Math.random() * 68).toFixed(0) + 'vh';
+  b.style.setProperty('--r', (Math.random() * 10 - 5).toFixed(1) + 'deg');
+  b.innerHTML = `${cara(p)}<span>${esc(azar(p.dichos))}</span>`;
+  $('#burbujas').appendChild(b); setTimeout(() => b.remove(), 3400);
+  if (ac) azar([pato, boing, resorte])();
+}
+setInterval(() => { if (!document.hidden && $('#perfil').hidden && $('#v-login:not(.activa)') && $('#burbujas').childElementCount < 2) burbuja(); }, 2600);
 
 $('#estado').textContent = !window.SORTEO ? 'Todavía no se sorteó.'
   : window.SORTEO.prueba ? 'Modo prueba: por ahora solo entra Toro.'
@@ -125,14 +213,14 @@ async function carga(vivo) {
   for (const [pct, msg] of pasos) {
     if (!vivo() || saltar.carga) break;
     $('#barra').style.width = pct + '%'; $('#barraPct').textContent = pct + '%'; $('#cargaMsg').textContent = msg;
-    pct < 20 && msg.startsWith('Se trabó') ? bocina() : beep(500 + pct * 6, 0.06, 'triangle');
+    pct < 20 && msg.startsWith('Se trabó') ? (bocina(), caida(.2)) : absurdo();
     await espera(1000);
   }
 }
 
 /* aviso: es al mejor de 3 */
 async function reglas(vivo) {
-  etapa('reglas'); bocina();
+  etapa('reglas'); sirena();
   await new Promise(r => $('#btnReglas').onclick = r);
 }
 
@@ -176,14 +264,14 @@ function girar(hasta, ms, ease = sale) {
 }
 async function globo(txt, ms = 1600) {
   const g = $('#globo'); g.textContent = txt; g.hidden = false; g.style.animation = 'none'; g.offsetWidth; g.style.animation = '';
-  await espera(ms); g.hidden = true;
+  boing(); await espera(ms); g.hidden = true;
 }
 
 const DRAMAS = [
   async () => { // se marea y te pone a vos
     await girar(adelante(yo, 5), 4800);
     bocina(); await globo(`¿Vos mismo?`, 1900);
-    await globo('Perdón, me mareé.', 1300);
+    silbato(); await globo('Perdón, me mareé.', 1300);
     await girar(adelante(toca, 0), 2600, suave);
   },
   async () => { // indecisa: va, vuelve, va
@@ -192,12 +280,12 @@ const DRAMAS = [
     await globo(x.ruleta || `¿${x.nombre}?`, 1900);
     const y = azar(otros(yo, toca, x.id));
     await girar(adelante(y.id, 0), 1200, suave);
-    await globo('No, esperá.', 1100);
+    pato(); await globo('No, esperá.', 1100);
     await girar(atras(toca), 1700, suave);
   },
   async () => { // fiaca
     await girar(R + 520, 1700);
-    await globo('Uf. Fiaca.', 1800);
+    pedorreta(.3); await globo('Uf. Fiaca.', 1800);
     await girar(R + 40, 1400, suave);
     await globo('Bueno, va.', 900);
     await girar(adelante(toca, 4), 3800);
@@ -213,7 +301,7 @@ async function ruleta(vivo) {
   let d; do d = Math.floor(Math.random() * DRAMAS.length); while (d === dramaPrev); dramaPrev = d;
   await DRAMAS[d]();
   if (!vivo()) return;
-  fanfarria(); await globo(`¡${POR_ID[toca].nombre}!`, 1500);
+  fanfarria(); aplausos(.3); await globo(`¡${POR_ID[toca].nombre}!`, 1500);
   $('#m1').textContent = POR_ID[toca].nombre;
   $('#ruletaAviso').innerHTML = `Va 1 a 0 para <b>${esc(POR_ID[toca].nombre)}</b>. Todavía no es oficial: quedan 2 rondas.`;
   $('#ruletaAviso').hidden = false; $('#btnRuletaSig').hidden = false;
@@ -221,9 +309,10 @@ async function ruleta(vivo) {
 }
 
 /* 3. raspadita mentirosa */
+let raspFalso = null;
 async function raspadita(vivo) {
   etapa('rasp');
-  const falso = azar(otros(yo, toca));
+  const falso = raspFalso = azar(otros(yo, toca));
   $('#raspPremio').innerHTML = `${cara(falso)}<p>${esc(falso.nombre)}</p>`;
   $('#raspMsg').hidden = true; $('#btnRaspSig').hidden = true;
   const cv = $('#raspCanvas'), c = cv.getContext('2d');
@@ -247,7 +336,7 @@ async function raspadita(vivo) {
   });
   if (!vivo()) return;
   cv.style.opacity = 0; cv.style.pointerEvents = 'none';
-  bocina();
+  bocina(); pedorreta(.4); ohh(.9);
   $('#m2').textContent = falso.nombre;
   $('#raspMsg').innerHTML = `Ruleta: <b>${esc(POR_ID[toca].nombre)}</b>. Raspadita: <b>${esc(falso.nombre)}</b>. 1 a 1.`;
   $('#raspMsg').hidden = false; $('#btnRaspSig').hidden = false;
@@ -255,28 +344,40 @@ async function raspadita(vivo) {
 }
 
 /* 4. noticiero desempata */
+const candidato = (p, de) => `<span class="noti-de">${de}</span>${cara(p)}<b>${esc(p.nombre)}</b><i class="noti-x" aria-hidden="true">✕</i><span class="noti-gana">GANA</span>`;
 async function noticiero(vivo) {
   etapa('noti'); saltar.noti = false;
-  const t = POR_ID[toca], me = POR_ID[yo];
-  const n = $('#e-noti'); n.classList.remove('on'); $('#notiSello').classList.remove('on');
-  $('#notiFoto').innerHTML = cara(t); $('#zocalo').textContent = '';
-  const tit = ['Desempate en vivo', 'La raspadita se equivocó', `${me.nombre} ya sabe a quién le regala`];
+  const t = POR_ID[toca], f = raspFalso, me = POR_ID[yo];
+  const n = $('#e-noti'); n.classList.remove('on');
+  const A = $('#notiA'), B = $('#notiB');
+  A.className = B.className = 'noti-cand';
+  A.innerHTML = candidato(t, 'Ruleta'); B.innerHTML = candidato(f, 'Raspadita');
+  $('#zocalo').textContent = '';
+  const tit = ['Desempate en vivo', `Ruleta: ${t.nombre}`, `Raspadita: ${f.nombre}`, 'Gana el que suma 2'];
   $('#notiTicker').textContent = [...tit, ...tit].join('   ·   ');
   await espera(150); n.classList.add('on'); bocina();
-  const txt = `A ${me.nombre.toUpperCase()} LE TOCÓ ${t.nombre.toUpperCase()}. GANÓ LA RULETA.`;
-  for (let i = 0; i <= txt.length; i++) {
-    if (!vivo() || saltar.noti) break;
-    $('#zocalo').textContent = txt.slice(0, i); if (i % 3 === 0) beep(900, 0.015, 'square', 0.025);
-    if (i === 12) { $('#notiSello').classList.add('on'); bocina(); }
-    await espera(55);
-  }
-  $('#zocalo').textContent = txt; $('#notiSello').classList.add('on'); $('#m3').textContent = t.nombre;
+  const escribir = async txt => {
+    for (let i = 0; i <= txt.length; i++) {
+      if (!vivo() || saltar.noti) break;
+      $('#zocalo').textContent = txt.slice(0, i); if (i % 3 === 0) beep(900, 0.015, 'square', 0.025);
+      await espera(45);
+    }
+    $('#zocalo').textContent = txt;
+  };
+  await escribir(`VA 1 A 1. ¿${t.nombre.toUpperCase()} O ${f.nombre.toUpperCase()}?`);
+  tambor(1.6);
+  for (let i = 0; i < 6 && vivo() && !saltar.noti; i++) { A.classList.toggle('foco', i % 2 === 0); B.classList.toggle('foco', i % 2 === 1); tick(); await espera(260); }
+  A.classList.remove('foco'); B.classList.remove('foco');
+  B.classList.add('pierde'); bocina(); pato(.3); caida(.5); await espera(saltar.noti ? 0 : 500);
+  A.classList.add('gana'); fanfarria(); aplausos(.2); resorte(.1);
+  $('#m3').textContent = t.nombre;
+  await escribir(`GANA ${t.nombre.toUpperCase()}, 2 A 1. ${me.nombre.toUpperCase()} LE REGALA A ${t.nombre.toUpperCase()}.`);
   for (let i = 0; i < 30 && vivo() && !saltar.noti; i++) await espera(100);
 }
 
 /* 5. final */
 function final() {
-  etapa('final');
+  etapa('final'); $('#marcador').hidden = true; scrollTo(0, 0);
   const t = POR_ID[toca];
   $('#finalCara').innerHTML = cara(t);
   $('#finalNombre').textContent = t.nombre;
@@ -284,23 +385,8 @@ function final() {
     ${t.leGusta ? `<p><b>Le gusta:</b> ${esc(t.leGusta)}</p>` : ''}
     ${t.noRegalar ? `<p><b>No le regales:</b> ${esc(t.noRegalar)}</p>` : ''}`;
   $('#finalFicha').hidden = !$('#finalFicha').textContent.trim();
-  explotar(t);
-  fanfarria(); confeti();
-}
-/* todas sus fotos explotan desde la cara y quedan desparramadas por la pantalla */
-function explotar(t) {
-  const fotos = t.galeria || [], ev = $('#evidencia');
-  ev.hidden = !fotos.length;
-  ev.innerHTML = fotos.map((src, i) => `<figure style="--r:${(Math.random() * 16 - 8).toFixed(1)}deg;--d:${(i * .06).toFixed(2)}s;z-index:${1 + Math.floor(Math.random() * 9)}">${medio(src, t.nombre, true)}</figure>`).join('');
-  requestAnimationFrame(() => {
-    const c = $('#finalCara').getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
-    ev.querySelectorAll('figure').forEach(f => {
-      const r = f.getBoundingClientRect();
-      f.style.setProperty('--dx', (cx - r.left - r.width / 2).toFixed(0) + 'px');
-      f.style.setProperty('--dy', (cy - r.top - r.height / 2).toFixed(0) + 'px');
-      f.classList.add('boom');
-    });
-  });
+  rodear($('#evidencia'), t.galeria || [], t.nombre);
+  fanfarria(); confeti(); aplausos(.4); for (let i = 0; i < 4; i++) setTimeout(absurdo, 900 + i * 650);
 }
 function confeti() {
   const cols = ['#ffe600', '#c6ff00', '#2b3cff', '#ff2e88', '#fff'];
