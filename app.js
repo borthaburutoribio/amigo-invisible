@@ -107,13 +107,13 @@ memes.splice(6, 0, { src: 'fotos/extra/senora.jpg', p: { nombre: 'Señora random
 memes.splice(2, 0, { src: 'fotos/extra/grupo-1.jpg', p: { nombre: 'Las chicas' } });
 memes.splice(12, 0, { src: 'fotos/extra/grupo-2.jpg', p: { nombre: 'En la escalera' } });
 const esCelu = matchMedia('(max-width:760px)').matches;
-const nCols = esCelu ? 3 : 5;
+const nCols = 5;
 const videos = memes.filter(m => m.src.endsWith('.mp4'));
 for (let i = memes.length - 1; i >= 0; i--) if (memes[i].src.endsWith('.mp4')) memes.splice(i, 1);
 const cols = Array.from({ length: nCols }, () => []);
 memes.forEach((m, i) => cols[i % nCols].push({ ...m, i }));
 /* los 3 videos arriba de todo, en columnas distintas: es lo primero que se ve al entrar */
-const colVideo = esCelu ? [0, 1, 2] : [0, 2, 4];
+const colVideo = [0, 2, 4];
 /* las columnas pares suben (el video entra desde abajo), las impares bajan (entra desde arriba): así cruzan toda la pantalla */
 videos.forEach((v, k) => cols[colVideo[k % colVideo.length]].unshift({ ...v, i: k }));
 const mini = src => src.replace(/\/([^/]+\.jpg)$/, '/mini/$1');
@@ -240,12 +240,12 @@ function tele(on) {
   const t = $('#tele'), v = t.querySelector('video');
   if (!on) { t.hidden = true; v.pause(); v.muted = true; t.classList.remove('sonando'); return; }
   teleN = (teleN + 1) % TODOS_VIDEOS.length;
-  v.muted = true; t.classList.remove('sonando'); t.querySelector('span').textContent = 'Tocá para sonido';
+  v.muted = true; t.classList.remove('sonando');
   v.src = TODOS_VIDEOS[teleN]; t.hidden = false; v.play().catch(() => {});
 }
 $('#tele').addEventListener('click', () => {
   const t = $('#tele'), v = t.querySelector('video'); v.muted = !v.muted; if (!v.muted) v.play().catch(() => {});
-  t.classList.toggle('sonando', !v.muted); t.querySelector('span').textContent = v.muted ? 'Tocá para sonido' : 'Tocá para silenciar';
+  t.classList.toggle('sonando', !v.muted);
 });
 /* la tele aparece de a ratos: 7 s sí, 9 s no (si le activaste el sonido, se queda) */
 let teleOn = false, teleTimer = null;
