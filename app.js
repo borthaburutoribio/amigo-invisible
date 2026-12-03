@@ -73,6 +73,7 @@ function butterfly() { if (!sonidoOn) return; parar(); cancion = precarga.butter
 function parar() { if (cancion) { cancion.pause(); cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
 const ABSURDOS = [faaah, (c) => suena('gato', c), boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
+const absurdo = () => azar(ABSURDOS)();
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
 const bocina = () => { beep(140, 0.35, 'sawtooth', 0.08); beep(110, 0.35, 'sawtooth', 0.08, 0.05); };
 const fanfarria = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.18, 'triangle', 0.09, i * 0.13));
@@ -95,13 +96,16 @@ const memes = [];
 for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) memes.push({ src: p.galeria[v], p });
 /* todas las fotos, en columnas que suben y bajan sin parar */
 memes.splice(6, 0, { src: 'fotos/extra/senora.jpg', p: { nombre: 'Señora random' } });
-const nCols = matchMedia('(max-width:760px)').matches ? 3 : 5;
+const esCelu = matchMedia('(max-width:760px)').matches;
+const nCols = esCelu ? 3 : 5;
+if (esCelu) for (let i = memes.length - 1; i >= 0; i--) if (memes[i].src.endsWith('.mp4')) memes.splice(i, 1); // en celu, sin videos en el muro
 const cols = Array.from({ length: nCols }, () => []);
 memes.forEach((m, i) => cols[i % nCols].push({ ...m, i }));
-const tile = (m, pronto) => `<figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][m.i % 8]}deg">${medio(m.src, m.p.nombre, pronto)}</figure>`;
+const mini = src => src.replace(/\/([^/]+\.jpg)$/, '/mini/$1');
+const tile = (m, pronto) => `<figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][m.i % 8]}deg">${medio(mini(m.src), m.p.nombre, pronto)}</figure>`;
 $('#heroCaras').innerHTML = cols.map((c, k) => `
   <div class="muro-col${k % 2 ? ' baja' : ''}" style="--t:${70 + k * 9}s">
-    <div class="muro-in">${c.map(m => tile(m, m.i < 12)).join('')}${c.map(m => tile(m, false)).join('')}</div>
+    <div class="muro-in">${c.map(m => tile(m, true)).join('')}${c.map(m => tile(m, true)).join('')}</div>
   </div>`).join('');
 
 const nada = t => `<span class="vacio">${t}</span>`;
