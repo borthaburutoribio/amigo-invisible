@@ -86,7 +86,10 @@ $('#sonido').addEventListener('click', e => {
 
 
 /* tocás una foto (portada, perfil o final) y suena algo */
-document.addEventListener('click', e => { if (e.target.closest('.meme, .rodea figure, .senora')) { real(); const p = GENTE.find(x => e.target.closest('figure, img')?.querySelector?.('img,video')?.getAttribute('alt') === x.nombre || e.target.getAttribute?.('alt') === x.nombre); if (p?.dichos) burbuja(p); } });
+document.addEventListener('click', e => {
+  const fv = e.target.closest('.rodea figure'); const vid = fv?.querySelector('video');
+  if (vid) { document.querySelectorAll('.rodea video').forEach(x => { if (x !== vid) x.muted = true; }); vid.muted = !vid.muted; vid.play().catch(() => {}); if (!vid.muted) parar(); return; }
+  if (e.target.closest('.meme, .rodea figure, .senora')) { real(); const p = GENTE.find(x => e.target.closest('figure, img')?.querySelector?.('img,video')?.getAttribute('alt') === x.nombre || e.target.getAttribute?.('alt') === x.nombre); if (p?.dichos) burbuja(p); } });
 document.addEventListener('pointerdown', e => { if (e.target.closest('button,.btn')) azar([pop, bonk, vineBoom, boing, scratch])(); });
 
 /* ---------- inicio ---------- */
@@ -155,7 +158,7 @@ function rodear(cont, fotos, nombre) {
     const x = c * (W - w) / Math.max(1, cols - 1) + (Math.random() - .5) * w * .45;
     const y = f * (H - h) / Math.max(1, filas - 1) + (Math.random() - .5) * h * .4;
     const dx = W / 2 - (x + w / 2), dy = H / 2 - (y + h / 2);
-    return `<figure style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px;--r:${(Math.random() * 28 - 14).toFixed(1)}deg;--dx:${Math.round(dx)}px;--dy:${Math.round(dy)}px;--d:${(i * .035).toFixed(2)}s;z-index:${1 + Math.floor(Math.random() * 12)}">${medio(todo[i], nombre, true)}</figure>`;
+    return `<figure ${todo[i].endsWith('.mp4') ? 'class="con-video" ' : ''}style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px;--r:${(Math.random() * 28 - 14).toFixed(1)}deg;--dx:${Math.round(dx)}px;--dy:${Math.round(dy)}px;--d:${(i * .035).toFixed(2)}s;z-index:${1 + Math.floor(Math.random() * 12)}">${medio(todo[i], nombre, true)}</figure>`;
   }).join('');
   requestAnimationFrame(() => cont.querySelectorAll('figure').forEach(f => f.classList.add('boom')));
 }
@@ -197,7 +200,7 @@ $('#estado').textContent = !window.SORTEO ? 'Todavía no se sorteó.'
 function ir(v) {
   document.querySelectorAll('.vista').forEach(x => x.classList.toggle('activa', x.id === 'v-' + v));
   scrollTo(0, 0);
-  if (v === 'home') { corriendo++; parar(); }
+  if (v === 'home') { corriendo++; parar(); tele(false); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
 
@@ -230,7 +233,21 @@ $('#fLogin').addEventListener('submit', async e => {
 
 /* ---------- el show ---------- */
 let corriendo = 0;
-const etapa = id => document.querySelectorAll('.etapa').forEach(x => x.hidden = x.id !== 'e-' + id);
+const MEMES_VIDEO = ['fotos/memes/meme-1.mp4', 'fotos/memes/meme-2.mp4'];
+const TODOS_VIDEOS = [...MEMES_VIDEO, ...GENTE.flatMap(p => (p.galeria || []).filter(x => x.endsWith('.mp4')))];
+let teleN = Math.floor(Math.random() * TODOS_VIDEOS.length);
+function tele(on) {
+  const t = $('#tele'), v = t.querySelector('video');
+  if (!on) { t.hidden = true; v.pause(); v.muted = true; t.classList.remove('sonando'); return; }
+  teleN = (teleN + 1) % TODOS_VIDEOS.length;
+  v.muted = true; t.classList.remove('sonando'); t.querySelector('span').textContent = 'Tocá para sonido';
+  v.src = TODOS_VIDEOS[teleN]; t.hidden = false; v.play().catch(() => {});
+}
+$('#tele').addEventListener('click', () => {
+  const t = $('#tele'), v = t.querySelector('video'); v.muted = !v.muted; if (!v.muted) v.play().catch(() => {});
+  t.classList.toggle('sonando', !v.muted); t.querySelector('span').textContent = v.muted ? 'Tocá para sonido' : 'Tocá para silenciar';
+});
+const etapa = id => { document.querySelectorAll('.etapa').forEach(x => x.hidden = x.id !== 'e-' + id); tele(id !== 'final'); };
 const otros = (...no) => GENTE.filter(p => !no.includes(p.id));
 
 async function show() {
@@ -512,7 +529,7 @@ function final() {
     ${t.leGusta ? `<p><b>Le gusta:</b> ${esc(t.leGusta)}</p>` : ''}
     ${t.noRegalar ? `<p><b>No le regales:</b> ${esc(t.noRegalar)}</p>` : ''}`;
   $('#finalFicha').hidden = !$('#finalFicha').textContent.trim();
-  rodear($('#evidencia'), t.galeria || [], t.nombre);
+  rodear($('#evidencia'), [...(t.galeria || []), ...TODOS_VIDEOS.filter(v => !(t.galeria || []).includes(v))], t.nombre);
   fanfarria(); confeti(); aplausos(.4); bocinazo(.2); faaah(.8); 
   setTimeout(butterfly, 1500);
 }

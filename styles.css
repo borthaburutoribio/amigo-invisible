@@ -224,8 +224,12 @@ button.ficha{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100
 
 @media(max-width:760px){
   .hero{grid-template-columns:1fr;min-height:0;padding-top:24px}
-  .senora{right:6px;bottom:-70px;width:96px;z-index:3}
-  .hero-caras{-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent);height:520px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 4px}
+  .hero{position:relative;gap:14px}
+  .hero-txt{display:contents}
+  .hero h1{order:1;margin-bottom:0}.hero .bajada{order:2;margin:0}.hero-caras{order:3}.hero .botones{order:4;margin-top:4px}.hero .estado{order:5;margin-top:0}
+  .hero .botones .btn{width:100%;justify-content:center}
+  .senora{right:10px;top:22px;bottom:auto;width:84px;z-index:3}
+  .hero-caras{-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent);height:440px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 4px}
   .meme{margin-bottom:10px;border-width:3px;box-shadow:3px 3px 0 var(--negro)}
   .burbuja{font-size:13px;padding:3px 10px 3px 3px;gap:6px;max-width:72vw;box-shadow:2px 2px 0 var(--negro);border-width:2px}
   .burbuja.der{padding:3px 3px 3px 10px}
@@ -269,6 +273,13 @@ html{overflow-x:clip}
 .tiro-fin span{font-weight:900;font-size:clamp(16px,3.4vw,22px);background:#0b8a00;border:3px solid #fff;border-radius:10px;padding:4px 12px;transform:rotate(-3deg)}
 .tiro .saltar{display:block;margin:10px auto 0}
 
-.aparicion{position:fixed;left:50%;top:50%;width:min(70vw,360px);z-index:80;border:4px solid #fff;border-radius:6px;box-shadow:0 14px 40px #000a;pointer-events:none;animation:aparicion 2.6s cubic-bezier(.3,1.5,.5,1) forwards}
-@keyframes aparicion{0%{transform:translate(-50%,-50%) scale(.1) rotate(-30deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08) rotate(6deg);opacity:1}16%,24%,32%{transform:translate(-52%,-50%) scale(1) rotate(-4deg)}20%,28%{transform:translate(-48%,-50%) scale(1) rotate(4deg)}85%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1}100%{transform:translate(-50%,-50%) scale(.6) rotate(20deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.aparicion{animation:aparece2 2.6s forwards;transform:translate(-50%,-50%)}}
+.aparicion{position:fixed;right:12px;top:14svh;width:min(34vw,170px);z-index:80;border:3px solid #fff;border-radius:6px;box-shadow:0 10px 26px #000a;pointer-events:none;animation:aparicion 2.6s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes aparicion{0%{transform:scale(.1) rotate(-30deg);opacity:0}12%{transform:scale(1.08) rotate(6deg);opacity:1}16%,24%,32%{transform:translateX(-4px) rotate(-4deg)}20%,28%{transform:translateX(4px) rotate(4deg)}85%{transform:rotate(-2deg);opacity:1}100%{transform:scale(.6) rotate(20deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.aparicion{animation:aparece2 2.6s forwards}}
+
+/* tele: videos que acompañan el show */
+.tele{position:fixed;left:10px;bottom:10px;z-index:40;width:clamp(130px,16vw,190px);border:3px solid var(--negro);border-radius:12px;overflow:hidden;box-shadow:var(--sombra);background:#000;cursor:pointer;transform:rotate(-3deg)}
+.tele video{display:block;width:100%;max-height:34svh;object-fit:cover}
+.tele span{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;font-weight:900;font-size:11px;text-align:center;padding:3px}
+.tele.sonando span{background:#e3001b}
+.rodea figure.con-video::after{content:"🔊";position:absolute;right:6px;bottom:6px;font-size:18px;filter:drop-shadow(0 1px 2px #000)}
