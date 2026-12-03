@@ -308,7 +308,6 @@ function adelante(id, vueltas) { let t = -(idx(id) + .5) * S + (Math.random() - 
 function atras(id) { let t = -(idx(id) + .5) * S + (Math.random() - .5) * S * .4; while (t > R - 4) t -= 360; while (t < R - 360) t += 360; return t; }
 const sale = t => 1 - Math.pow(1 - t, 3), suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function girar(hasta, ms, ease = sale) {
-  ms *= 1.25;
   const desde = R;
   return new Promise(res => {
     const t0 = performance.now(); let k = Math.floor(R / S);
@@ -375,13 +374,18 @@ async function ruleta(vivo) {
   await new Promise(r => $('#btnGirar').onclick = r);
   if (!vivo()) return;
   $('#btnGirar').hidden = true;
-  /* larga a propósito: varias vueltas seguidas, cada una con su drama */
-  const orden = DRAMAS.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 4);
-  for (let k = 0; k < orden.length; k++) {
-    if (!vivo()) return;
-    await DRAMAS[orden[k]]();
-    if (k < orden.length - 1) { await globo(`¿${POR_ID[toca].nombre}?`, 1300); real(); await globo(INTERLUDIOS[k], 1600); }
-  }
+  /* 5 giros, cambiando de dirección: adelante, atrás, adelante, atrás, adelante */
+  const [a, b, c] = otros(yo, toca).sort(() => Math.random() - .5);
+  const di = x => globo(x.ruleta || `¿${x.nombre}? No.`, 1900);
+  await girar(adelante(a.id, 3), 4200); real(); await di(a);
+  if (!vivo()) return;
+  await girar(atras(b.id), 2200, suave); await di(b);
+  if (!vivo()) return;
+  await girar(adelante(yo, 2), 3200); bocina(); await globo('¿Vos mismo?', 1500); await globo('Perdón, me mareé.', 1200);
+  if (!vivo()) return;
+  await girar(atras(c.id), 2000, suave); real(); await di(c);
+  if (!vivo()) return;
+  await girar(adelante(toca, 3), 4600);
   if (!vivo()) return;
   fanfarria(); aplausos(.3); await globo(`¡${POR_ID[toca].nombre}!`, 1500);
   $('#m1').textContent = POR_ID[toca].nombre;
