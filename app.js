@@ -59,7 +59,16 @@ const trombon = (c = 0) => { [392, 370, 349].forEach((f, i) => glide(f, f * .97,
 const scratch = (c = 0) => { ruido(.12, .12, c, 900, 4); ruido(.1, .12, c + .13, 1600, 4); };
 const pop = (c = 0) => glide(1500, 300, .07, 'sine', .1, c);
 const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine', .03, c + i * .09 + (i > 3 ? .4 : 0)); };
-const ABSURDOS = [boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
+/* audios reales (sonidos/) */
+const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1' };
+const precarga = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => { const a = new Audio(u); a.preload = 'auto'; return [k, a]; }));
+function suena(k, c = 0, vol = .9, max = 0) {
+  if (!sonidoOn) return;
+  setTimeout(() => { try { const a = precarga[k].cloneNode(); a.volume = vol; a.play().catch(() => {}); if (max) setTimeout(() => a.pause(), max * 1000); } catch {} }, c * 1000);
+}
+const faaah = (c = 0) => suena('faaah', c);
+const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
+const ABSURDOS = [faaah, boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
 const bocina = () => { beep(140, 0.35, 'sawtooth', 0.08); beep(110, 0.35, 'sawtooth', 0.08, 0.05); };
 const fanfarria = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.18, 'triangle', 0.09, i * 0.13));
@@ -67,7 +76,7 @@ $('#sonido').addEventListener('click', e => {
   sonidoOn = !sonidoOn; e.currentTarget.setAttribute('aria-pressed', sonidoOn); e.currentTarget.textContent = 'Sonido: ' + (sonidoOn ? 'sí' : 'no');
 });
 
-$('#senora').addEventListener('pointerenter', () => { vineBoom(); });
+$('#senora').addEventListener('pointerenter', () => { faaah(); });
 document.addEventListener('pointerdown', e => { if (e.target.closest('button,.btn')) azar([pop, bonk, vineBoom, boing, scratch])(); });
 
 /* ---------- inicio ---------- */
@@ -129,7 +138,7 @@ function abrirPerfil(id) {
   el.hidden = false; document.body.style.overflow = 'hidden';
   rodear($('#perfilFotos'), p.galeria || [], p.nombre);
   if (p.dichos) setTimeout(() => burbuja(p), 700);
-  vineBoom(); $('#perfilCerrar').focus();
+  Math.random() < .35 ? gallina(0, 2.5) : vineBoom(); $('#perfilCerrar').focus();
 }
 function cerrarPerfil() { $('#perfil').hidden = true; $('#perfilFotos').innerHTML = ''; document.body.style.overflow = ''; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-perfil]'); if (b) abrirPerfil(b.dataset.perfil); });
@@ -230,7 +239,7 @@ async function carga(vivo) {
   for (const [pct, msg] of pasos) {
     if (!vivo() || saltar.carga) break;
     $('#barra').style.width = pct + '%'; $('#barraPct').textContent = pct + '%'; $('#cargaMsg').textContent = msg;
-    pct < 20 && msg.startsWith('Se trabó') ? (bocina(), caida(.2)) : absurdo();
+    pct < 20 && msg.startsWith('Se trabó') ? gallina(0, 2.5) : absurdo();
     await espera(1000);
   }
 }
@@ -287,7 +296,7 @@ async function globo(txt, ms = 1600) {
 const DRAMAS = [
   async () => { // se marea y te pone a vos
     await girar(adelante(yo, 5), 4800);
-    bocina(); vineBoom(.1); await globo(`¿Vos mismo?`, 1900);
+    gallina(0, 3); await globo(`¿Vos mismo?`, 1900);
     silbato(); await globo('Perdón, me mareé.', 1300);
     await girar(adelante(toca, 0), 2600, suave);
   },
@@ -353,7 +362,7 @@ async function raspadita(vivo) {
   });
   if (!vivo()) return;
   cv.style.opacity = 0; cv.style.pointerEvents = 'none';
-  vineBoom(); trombon(.5); caño(2.3);
+  faaah(); trombon(1.6); caño(3);
   $('#m2').textContent = falso.nombre;
   $('#raspMsg').innerHTML = `Ruleta: <b>${esc(POR_ID[toca].nombre)}</b>. Raspadita: <b>${esc(falso.nombre)}</b>. 1 a 1.`;
   $('#raspMsg').hidden = false; $('#btnRaspSig').hidden = false;
@@ -385,7 +394,7 @@ async function noticiero(vivo) {
   tambor(1.6);
   for (let i = 0; i < 6 && vivo() && !saltar.noti; i++) { A.classList.toggle('foco', i % 2 === 0); B.classList.toggle('foco', i % 2 === 1); tick(); await espera(260); }
   A.classList.remove('foco'); B.classList.remove('foco');
-  B.classList.add('pierde'); caño(); vineBoom(.2); trombon(.6); await espera(saltar.noti ? 0 : 500);
+  B.classList.add('pierde'); caño(); faaah(.2); trombon(1.6); await espera(saltar.noti ? 0 : 500);
   A.classList.add('gana'); fanfarria(); aplausos(.2); bocinazo(.1); vineBoom(.9);
   $('#m3').textContent = t.nombre;
   await escribir(`GANA ${t.nombre.toUpperCase()}, 2 A 1. ${me.nombre.toUpperCase()} LE REGALA A ${t.nombre.toUpperCase()}.`);
@@ -403,7 +412,8 @@ function final() {
     ${t.noRegalar ? `<p><b>No le regales:</b> ${esc(t.noRegalar)}</p>` : ''}`;
   $('#finalFicha').hidden = !$('#finalFicha').textContent.trim();
   rodear($('#evidencia'), t.galeria || [], t.nombre);
-  fanfarria(); confeti(); aplausos(.4); bocinazo(.2); vineBoom(.8); for (let i = 0; i < 7; i++) setTimeout(absurdo, 1300 + i * 550);
+  fanfarria(); confeti(); aplausos(.4); bocinazo(.2); faaah(.8); for (let i = 0; i < 7; i++) setTimeout(absurdo, 1300 + i * 550);
+  gallina(5.5, 4);
 }
 function confeti() {
   const cols = ['#ffe600', '#c6ff00', '#2b3cff', '#ff2e88', '#fff'];
