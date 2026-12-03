@@ -375,13 +375,13 @@ async function ruleta(vivo) {
   if (!vivo()) return;
   $('#btnGirar').hidden = true;
   /* 5 giros, cambiando de dirección: adelante, atrás, adelante, atrás, adelante */
-  const [a, b, c] = otros(yo, toca).sort(() => Math.random() - .5);
+  const [a, b, c, d] = otros(yo, toca).sort(() => Math.random() - .5);
   const di = x => globo(x.ruleta || `¿${x.nombre}? No.`, 1900);
   await girar(adelante(a.id, 3), 4200); real(); await di(a);
   if (!vivo()) return;
   await girar(atras(b.id), 2200, suave); await di(b);
   if (!vivo()) return;
-  await girar(adelante(yo, 2), 3200); bocina(); await globo('¿Vos mismo?', 1500); await globo('Perdón, me mareé.', 1200);
+  await girar(adelante(d.id, 2), 3200); real(); await di(d);
   if (!vivo()) return;
   await girar(atras(c.id), 2000, suave); real(); await di(c);
   if (!vivo()) return;
