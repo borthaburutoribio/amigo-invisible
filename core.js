@@ -6,7 +6,8 @@
    - solo la contraseña de cada uno abre su sobre */
 
 const GENTE = [
-  { id: 'toro', nombre: 'Toro', color: '#2b3cff', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'toro', nombre: 'Toro', apodo: 'Toribio', color: '#2b3cff', foto: 'fotos/toro/cara.jpg', frase: null, leGusta: null, noRegalar: null,
+    galeria: Array.from({ length: 16 }, (_, i) => `fotos/toro/toro-${i + 1}.jpg`) },
   { id: 'athi', nombre: 'Athi', color: '#ff2e88', foto: 'fotos/athi/cara.jpg', frase: null, leGusta: null, noRegalar: null,
     galeria: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/athi/athi-${n}.jpg`) },
   { id: 'cali', nombre: 'Cali', color: '#00c2a8', foto: null, frase: null, leGusta: null, noRegalar: null },
