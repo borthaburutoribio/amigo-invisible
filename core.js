@@ -1,0 +1,75 @@
+/* Núcleo compartido: participantes + criptografía.
+   Nadie (ni Toro ni Claude) ve quién le toca a quién:
+   - cada uno se crea su contraseña; de ella sale un par de claves (tweetnacl)
+   - a Toro solo le llega la clave PÚBLICA (el "código")
+   - el sorteo cifra el resultado de cada uno con su clave pública y tira la lista
+   - solo la contraseña de cada uno abre su sobre */
+
+const GENTE = [
+  { id: 'toro', nombre: 'Toro', color: '#2b3cff', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'athi', nombre: 'Athi', color: '#ff2e88', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'cali', nombre: 'Cali', color: '#00c2a8', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'dani', nombre: 'Dani', color: '#ff7a00', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'emi',  nombre: 'Emi',  color: '#9b2cff', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'pitt', nombre: 'Pitt', color: '#e8e000', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'uma',  nombre: 'Uma',  color: '#ff4d2e', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'vika', nombre: 'Vika', color: '#17b3ff', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'vlad', nombre: 'Vlad', color: '#7bd400', foto: null, frase: null, leGusta: null, noRegalar: null },
+];
+const POR_ID = Object.fromEntries(GENTE.map(p => [p.id, p]));
+
+const EVENTO = { presupuesto: 'A definir', fecha: 'A definir', lugar: 'A definir' };
+
+const PREFIJO = 'AI26';
+
+const b64 = {
+  enc: u8 => btoa(String.fromCharCode(...u8)),
+  dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)),
+};
+
+async function clavesDesde(id, pass) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('amigo-invisible-2026|' + id), iterations: 250000 },
+    base, 256);
+  return nacl.box.keyPair.fromSecretKey(new Uint8Array(bits));
+}
+
+function sellar(pubB64, texto) {
+  const eph = nacl.box.keyPair();
+  const nonce = nacl.randomBytes(24);
+  const ct = nacl.box(new TextEncoder().encode(texto), nonce, b64.dec(pubB64), eph.secretKey);
+  const out = new Uint8Array(32 + 24 + ct.length);
+  out.set(eph.publicKey, 0); out.set(nonce, 32); out.set(ct, 56);
+  return b64.enc(out);
+}
+
+function abrir(secretKey, sobreB64) {
+  try {
+    const u = b64.dec(sobreB64);
+    const m = nacl.box.open(u.slice(56), u.slice(32, 56), u.slice(0, 32), secretKey);
+    return m ? new TextDecoder().decode(m) : null;
+  } catch { return null; }
+}
+
+/* Un solo círculo que pasa por los 9: nadie se toca a sí mismo y no quedan parejitas cerradas */
+function sortear(pubs) {
+  const ids = Object.keys(pubs);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const r = new Uint32Array(1); crypto.getRandomValues(r);
+    const j = r[0] % (i + 1);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  const sobres = {};
+  ids.forEach((id, i) => { sobres[id] = sellar(pubs[id], ids[(i + 1) % ids.length]); });
+  return sobres; // la lista "ids" se pierde acá
+}
+
+function cara(p, extra = '') {
+  if (p.foto) return `<span class="cara ${extra}" style="--c:${p.color}"><img src="${p.foto}" alt="${p.nombre}"></span>`;
+  return `<span class="cara ${extra}" style="--c:${p.color}" aria-label="${p.nombre}">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="40" r="11" fill="#fff"/><circle cx="68" cy="38" r="14" fill="#fff"/>
+    <circle cx="37" cy="43" r="5" fill="#111"/><circle cx="64" cy="42" r="6" fill="#111"/>
+    <path d="M30 68 Q52 84 74 64" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <b>${p.nombre[0]}</b></span>`;
+}

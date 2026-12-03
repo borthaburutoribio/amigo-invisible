@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo Nacional del Amigo Invisible</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
+
+<!-- ============ INICIO ============ -->
+<main id="v-home" class="vista activa">
+  <section class="hero">
+    <div class="hero-txt">
+      <p class="sello">Edición 2026 · 9 sospechosos · 0 garantías</p>
+      <h1>Sorteo Nacional del <span>Amigo Invisible</span></h1>
+      <p class="bajada">Una ruleta arreglada, una raspadita mentirosa y un noticiero que confirma todo. Nadie sabe quién le toca a quién. Ni Toro. Sobre todo Toro.</p>
+      <div class="botones">
+        <button class="btn btn-grande" data-ir="login">Entrar y ver quién me tocó</button>
+        <button class="btn btn-sec" data-ir="registro">Es mi primera vez: crear contraseña</button>
+      </div>
+      <p class="estado" id="estado"></p>
+    </div>
+    <div class="hero-caras" id="heroCaras" aria-hidden="true"></div>
+  </section>
+
+  <section class="band" id="sospechosos">
+    <h2>Los 9 sospechosos</h2>
+    <div class="fichas" id="fichas"></div>
+  </section>
+
+  <section class="band band-azul">
+    <h2>Cómo funciona esta estafa</h2>
+    <ol class="pasos">
+      <li><b>Cada uno se crea su contraseña.</b> La página te da un código para mandarle a Toro. El código no es tu contraseña y no sirve para espiar.</li>
+      <li><b>Toro aprieta "sortear".</b> La máquina arma la ronda de los 9 y guarda cada resultado en un sobre cerrado. La lista se tira a la basura en el momento.</li>
+      <li><b>Entrás con tu contraseña.</b> Ruleta, raspadita, noticiero. Al mejor de 3. Se lo contás a alguien y pierde la gracia.</li>
+    </ol>
+  </section>
+
+  <section class="band band-lima">
+    <h2>Datos del intercambio</h2>
+    <div class="datos" id="datos"></div>
+  </section>
+
+  <footer class="pie">Hecho a mano para 9 personas que no se merecen tanto. Si te olvidás la contraseña, no hay forma de recuperarla: avisale a Toro antes del sorteo.</footer>
+</main>
+
+<!-- ============ REGISTRO ============ -->
+<section id="v-registro" class="vista pantalla">
+  <button class="volver" data-ir="home">← Volver</button>
+  <h2>Creá tu contraseña</h2>
+  <p class="nota">1. Elegí quién sos (sin mentir, te estamos mirando).</p>
+  <div class="elegir" id="elegirReg"></div>
+  <form id="fReg" class="form">
+    <label for="pass1">2. Inventá una contraseña (mínimo 4 letras)</label>
+    <input id="pass1" type="password" autocomplete="new-password" required minlength="4">
+    <label for="pass2">3. Otra vez, por si las dudas</label>
+    <input id="pass2" type="password" autocomplete="new-password" required minlength="4">
+    <p class="aviso">No se la digas a nadie. Toro no la sabe, Claude no la sabe y si te la olvidás no hay forma de recuperarla.</p>
+    <button class="btn btn-grande" type="submit">Generar mi código</button>
+    <p class="error" id="errReg" role="alert"></p>
+  </form>
+  <div id="regListo" class="listo" hidden>
+    <h3>Listo, <span id="regNombre"></span></h3>
+    <p>Ahora mandale este código a Toro por WhatsApp. No es tu contraseña: con esto no se puede ver nada.</p>
+    <code id="regCodigo"></code>
+    <div class="botones">
+      <a class="btn btn-grande" id="regWa" href="#" target="_blank" rel="noopener">Mandárselo a Toro por WhatsApp</a>
+      <button class="btn btn-sec" id="regCopiar" type="button">Copiar código</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOGIN ============ -->
+<section id="v-login" class="vista pantalla">
+  <button class="volver" data-ir="home">← Volver</button>
+  <h2>¿Quién sos?</h2>
+  <div class="elegir" id="elegirLogin"></div>
+  <form id="fLogin" class="form">
+    <label for="passL">Tu contraseña</label>
+    <input id="passL" type="password" autocomplete="current-password" required>
+    <button class="btn btn-grande" type="submit" id="btnLogin">Entrar</button>
+    <p class="error" id="errLogin" role="alert"></p>
+  </form>
+</section>
+
+<!-- ============ EL SHOW ============ -->
+<section id="v-show" class="vista show">
+  <div class="marcador" id="marcador" hidden>
+    <span>Ruleta <b id="m1">–</b></span><span>Raspadita <b id="m2">–</b></span><span>Noticiero <b id="m3">–</b></span>
+  </div>
+
+  <!-- 1. carga absurda -->
+  <div class="etapa" id="e-carga">
+    <h2 id="cargaTit">Preparando tu sorteo</h2>
+    <div class="barra"><div id="barra"></div><span id="barraPct">0%</span></div>
+    <p class="carga-msg" id="cargaMsg"></p>
+    <div class="carga-caras" id="cargaCaras" aria-hidden="true"></div>
+    <button class="saltar" data-saltar="carga">Saltar</button>
+  </div>
+
+  <!-- 2. ruleta -->
+  <div class="etapa" id="e-ruleta" hidden>
+    <h2>Ronda 1: la ruleta (100% honesta)</h2>
+    <div class="ruleta-wrap">
+      <div class="puntero" aria-hidden="true"></div>
+      <svg id="ruleta" viewBox="-210 -210 420 420" role="img" aria-label="Ruleta con las caras de los 9"></svg>
+      <div class="globo" id="globo" hidden></div>
+    </div>
+    <button class="btn btn-grande" id="btnGirar">Girar</button>
+    <button class="btn btn-grande" id="btnRuletaSig" hidden>Siguiente ronda</button>
+  </div>
+
+  <!-- 3. raspadita -->
+  <div class="etapa" id="e-rasp" hidden>
+    <h2>Ronda 2: la raspadita</h2>
+    <p class="nota">Raspá con el dedo. Si sale otra persona, no entres en pánico.</p>
+    <div class="rasp">
+      <div class="rasp-premio" id="raspPremio"></div>
+      <canvas id="raspCanvas" width="300" height="360" aria-label="Raspadita: frotá para descubrir"></canvas>
+    </div>
+    <p class="rasp-msg" id="raspMsg" hidden></p>
+    <button class="btn btn-grande" id="btnRaspSig" hidden>Llamar al noticiero para desempatar</button>
+  </div>
+
+  <!-- 4. noticiero -->
+  <div class="etapa noti" id="e-noti" hidden>
+    <div class="noti-top"><span class="canal">TV INVISIBLE</span><span class="vivo">EN VIVO</span></div>
+    <div class="noti-ult">ÚLTIMO MOMENTO</div>
+    <div class="noti-pantalla">
+      <div class="noti-foto" id="notiFoto"></div>
+      <div class="noti-sello" id="notiSello">CONFIRMADO</div>
+    </div>
+    <div class="zocalo"><b id="zocalo"></b></div>
+    <div class="noti-ticker"><div id="notiTicker"></div></div>
+    <button class="saltar" data-saltar="noti">Saltar</button>
+  </div>
+
+  <!-- 5. final -->
+  <div class="etapa final" id="e-final" hidden>
+    <p class="sello">Resultado oficial · 2 a 1</p>
+    <h2>Tu amigo invisible es</h2>
+    <div class="final-cara" id="finalCara"></div>
+    <p class="final-nombre" id="finalNombre"></p>
+    <div class="final-ficha" id="finalFicha"></div>
+    <p class="nota">Ni una palabra. Si cerrás la pestaña esto se borra y tenés que volver a entrar.</p>
+    <div class="botones">
+      <button class="btn btn-sec" id="btnRepetir">Ver todo el show de nuevo</button>
+      <button class="btn btn-sec" data-ir="home" id="btnSalir">Salir</button>
+    </div>
+  </div>
+</section>
+
+<button class="sonido" id="sonido" aria-pressed="true" title="Sonido">Sonido: sí</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl-fast.min.js"></script>
+<script src="core.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
