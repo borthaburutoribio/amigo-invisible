@@ -102,6 +102,7 @@ for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) mem
 /* todas las fotos, en columnas que suben y bajan sin parar */
 memes.splice(6, 0, { src: 'fotos/extra/senora.jpg', p: { nombre: 'Señora random' } });
 memes.splice(2, 0, { src: 'fotos/extra/grupo-1.jpg', p: { nombre: 'Las chicas' } });
+memes.splice(12, 0, { src: 'fotos/extra/grupo-2.jpg', p: { nombre: 'En la escalera' } });
 const esCelu = matchMedia('(max-width:760px)').matches;
 const nCols = esCelu ? 3 : 5;
 const videos = memes.filter(m => m.src.endsWith('.mp4'));
@@ -271,6 +272,7 @@ async function carga(vivo) {
   for (const [pct, msg] of pasos) {
     if (!vivo() || saltar.carga) break;
     $('#barra').style.width = pct + '%'; $('#barraPct').textContent = pct + '%'; $('#cargaMsg').textContent = msg;
+    const quien = [a, b, c, d].find(x => x.carga === msg); if (quien?.aparicion) aparecer(quien.aparicion);
     pct < 20 && msg.startsWith('Se trabó') ? gallina(0, 2.5) : absurdo();
     await espera(1000);
   }
@@ -377,7 +379,7 @@ async function ruleta(vivo) {
   $('#btnGirar').hidden = true;
   /* 5 giros, cambiando de dirección: adelante, atrás, adelante, atrás, adelante */
   const [a, b, c, d] = otros(yo, toca).sort(() => Math.random() - .5);
-  const di = x => globo(x.ruleta || `¿${x.nombre}? No.`, 1900);
+  const di = x => { if (x.aparicion) aparecer(x.aparicion); return globo(x.ruleta || `¿${x.nombre}? No.`, x.aparicion ? 2600 : 1900); };
   await girar(adelante(a.id, 3), 4200); real(); await di(a);
   if (!vivo()) return;
   await girar(atras(b.id), 2200, suave); await di(b);
@@ -393,6 +395,13 @@ async function ruleta(vivo) {
   $('#ruletaAviso').innerHTML = `Va 1 a 0 para <b>${esc(POR_ID[toca].nombre)}</b>. Todavía no es oficial: quedan 2 rondas.`;
   $('#ruletaAviso').hidden = false; $('#btnRuletaSig').hidden = false;
   await new Promise(r => $('#btnRuletaSig').onclick = r);
+}
+
+/* una foto que aparece de golpe en el medio de la pantalla */
+function aparecer(src) {
+  const f = document.createElement('img'); f.src = src; f.alt = ''; f.className = 'aparicion';
+  document.body.appendChild(f); vineBoom(); suena('cano', .15);
+  setTimeout(() => f.remove(), 2600);
 }
 
 /* 3. raspadita mentirosa */

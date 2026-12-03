@@ -268,3 +268,7 @@ html{overflow-x:clip}
 .tiro-fin b{font-family:"Bowlby One";font-size:clamp(34px,8vw,60px);line-height:1}
 .tiro-fin span{font-weight:900;font-size:clamp(16px,3.4vw,22px);background:#0b8a00;border:3px solid #fff;border-radius:10px;padding:4px 12px;transform:rotate(-3deg)}
 .tiro .saltar{display:block;margin:10px auto 0}
+
+.aparicion{position:fixed;left:50%;top:50%;width:min(70vw,360px);z-index:80;border:4px solid #fff;border-radius:6px;box-shadow:0 14px 40px #000a;pointer-events:none;animation:aparicion 2.6s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes aparicion{0%{transform:translate(-50%,-50%) scale(.1) rotate(-30deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08) rotate(6deg);opacity:1}16%,24%,32%{transform:translate(-52%,-50%) scale(1) rotate(-4deg)}20%,28%{transform:translate(-48%,-50%) scale(1) rotate(4deg)}85%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1}100%{transform:translate(-50%,-50%) scale(.6) rotate(20deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.aparicion{animation:aparece2 2.6s forwards;transform:translate(-50%,-50%)}}

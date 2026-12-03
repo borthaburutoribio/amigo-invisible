@@ -9,12 +9,12 @@ const GENTE = [
   { id: 'toro', nombre: 'Toro', apodo: 'Toribio', color: '#2b3cff', foto: 'fotos/toro/perfil.jpg',
     datos: ['Estudia derecho', 'Insoportable (lo dice él)', 'Se pelea todo el tiempo con Cali', 'Lo ama Cristian'],
     ruleta: '¿Toro? No, está en el gym.', carga: 'Esperando que Toro vuelva del gym…',
-    galeria: Array.from({ length: 15 }, (_, i) => `fotos/toro/toro-${i + 2}.jpg`) },
+    galeria: Array.from({ length: 16 }, (_, i) => `fotos/toro/toro-${i + 2}.jpg`) },
   { id: 'athi', nombre: 'Athi', color: '#ff2e88', foto: 'fotos/athi/cara.jpg', frase: 'bruhhhh', dichos: ['bruhhhh'],
     datos: ['Hace mil deportes', 'La más chica del grupo', 'Sigue en el colegio'],
     ruleta: '¿Athi? No, que Bastián se pone celoso.', carga: 'Sacando a Athi. Bastián se ponía celoso…',
     galeria: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/athi/athi-${n}.jpg`) },
-  { id: 'cali', nombre: 'Cali', color: '#00c2a8', foto: 'fotos/cali/perfil.jpg', dichos: ['shutyourfuckingmouth'], galeria: ['fotos/cali/cali-video.mp4', ...[1, 2, 3, 4, 5, 6, 7].map(n => `fotos/cali/cali-${n}.jpg`)],
+  { id: 'cali', nombre: 'Cali', color: '#00c2a8', foto: 'fotos/cali/perfil.jpg', dichos: ['shutyourfuckingmouth'], galeria: ['fotos/cali/cali-video.mp4', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/cali/cali-${n}.jpg`)], aparicion: 'fotos/cali/cali-8.jpg',
     datos: ['Tiene muchos autos', 'Se pelea todo el tiempo con Toro', 'Habla con mendocinos', 'Sigue en el colegio'],
     ruleta: '¿Cali? No, se está peleando con Toro.', carga: 'Cali se peleó con Toro. Esperando que terminen…' },
   { id: 'dani', nombre: 'Dani', apodo: 'Daniel', color: '#ff7a00', foto: 'fotos/dani/cara.jpg', frase: "I'm a chill guy", dichos: ['Más pasta'],
@@ -40,7 +40,7 @@ const GENTE = [
   { id: 'vlad', nombre: 'Vlad', apodo: 'Vladcito', color: '#7bd400', foto: 'fotos/vlad/perfil.jpg',
     datos: ['Estudia ciencias de la computación', 'Chad'],
     ruleta: '¿Vladcito? No, está analizando asaltos.', carga: 'Vlad está analizando asaltos…',
-    galeria: [2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/vlad/vlad-${n}.jpg`) },
+    galeria: [2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `fotos/vlad/vlad-${n}.jpg`) },
 ];
 const POR_ID = Object.fromEntries(GENTE.map(p => [p.id, p]));
 
