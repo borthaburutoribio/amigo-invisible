@@ -80,9 +80,6 @@ const absurdo = () => Math.random() < .6 ? real() : azar(ABSURDOS)();
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
 const bocina = () => { beep(140, 0.35, 'sawtooth', 0.08); beep(110, 0.35, 'sawtooth', 0.08, 0.05); };
 const fanfarria = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.18, 'triangle', 0.09, i * 0.13));
-$('#sonido').addEventListener('click', e => {
-  sonidoOn = !sonidoOn; if (!sonidoOn) parar(); e.currentTarget.setAttribute('aria-pressed', sonidoOn); e.currentTarget.textContent = 'Sonido: ' + (sonidoOn ? 'sí' : 'no');
-});
 
 
 /* tocás una foto (portada, perfil o final) y suena algo */
@@ -408,18 +405,33 @@ async function ruleta(vivo) {
   await new Promise(r => $('#btnGirar').onclick = r);
   if (!vivo()) return;
   $('#btnGirar').hidden = true;
-  /* 5 giros, cambiando de dirección: adelante, atrás, adelante, atrás, adelante */
-  const [a, b, c, d] = otros(yo, toca).sort(() => Math.random() - .5);
+  /* la ruleta hace lo que quiere: va, vuelve, tiembla, se pasa, se arrepiente */
+  const [a, b, c, d, e] = otros(yo, toca).sort(() => Math.random() - .5);
   const di = x => { if (x.aparicion) aparecer(x.aparicion); return globo(dichoRuleta(x) || `¿${x.nombre}? No.`, x.aparicion ? 2600 : 1900); };
-  await girar(adelante(a.id, 3), 4200); real(); await di(a);
-  if (!vivo()) return;
-  await girar(atras(b.id), 2200, suave); await di(b);
-  if (!vivo()) return;
-  await girar(adelante(d.id, 2), 3200); real(); await di(d);
-  if (!vivo()) return;
-  await girar(atras(c.id), 2000, suave); real(); await di(c);
-  if (!vivo()) return;
-  await girar(adelante(toca, 3), 4600);
+  const pasos = [
+    async () => { await girar(adelante(a.id, 3), 4200); real(); await di(a); },
+    async () => { await girar(atras(b.id), 1800, suave); await di(b); },
+    async () => { // tiembla sin decidirse
+      const base = R;
+      for (let i = 0; i < 7; i++) await girar(base + (i % 2 ? -1 : 1) * S * (.4 + Math.random() * .5), 170, suave);
+      await girar(base, 200, suave); gato(); await globo('Mmm…', 1100);
+    },
+    async () => { await girar(adelante(c.id, 2), 3000); real(); await di(c); },
+    async () => { // cae en el que es y se va
+      await girar(adelante(toca, 1), 2600); await espera(500);
+      silbato(); await globo('Ah, no. Muy fácil.', 1500);
+    },
+    async () => { await girar(atras(d.id), 2000, suave); real(); await di(d); },
+    async () => { // se pasa de rosca a toda velocidad
+      await girar(adelante(e.id, 7), 2200); suena('cano'); await di(e);
+    },
+    async () => { // sin ganas, de a una porción
+      for (let i = 0; i < 3; i++) await girar(R - S, 900, suave);
+      await globo('Bueno, ya fue.', 1200);
+    },
+    async () => { await girar(adelante(toca, 4), 5200); },
+  ];
+  for (const p of pasos) { if (!vivo()) return; await p(); }
   if (!vivo()) return;
   fanfarria(); aplausos(.3); await globo(`¡${POR_ID[toca].nombre}!`, 1500);
   $('#m1').textContent = POR_ID[toca].nombre;
