@@ -250,13 +250,16 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-salt
 /* 1. carga absurda */
 async function carga(vivo) {
   etapa('carga'); saltar.carga = false;
-  const me = POR_ID[yo].nombre, [a, b] = otros(yo, toca).sort(() => Math.random() - .5);
+  const me = POR_ID[yo].nombre, [a, b, c, d] = otros(yo, toca).sort(() => Math.random() - .5);
   const pasos = [
     [9, 'Mezclando nombres…'],
     [27, a.carga || `Sacando a ${a.nombre}…`],
     [46, `Volviendo a meter a ${a.nombre}…`],
     [68, b.carga || `Preguntándole a ${b.nombre}…`],
+    [57, c.carga || `Esperando a ${c.nombre}…`],
     [12, 'Se trabó. De nuevo.'],
+    [33, d.carga || `Buscando a ${d.nombre}…`],
+    [61, 'Calculando cosas importantes…'],
     [74, 'Ahora sí…'],
     [99, 'Casi…'],
     [99, 'Casi…'],
@@ -305,6 +308,7 @@ function adelante(id, vueltas) { let t = -(idx(id) + .5) * S + (Math.random() - 
 function atras(id) { let t = -(idx(id) + .5) * S + (Math.random() - .5) * S * .4; while (t > R - 4) t -= 360; while (t < R - 360) t += 360; return t; }
 const sale = t => 1 - Math.pow(1 - t, 3), suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function girar(hasta, ms, ease = sale) {
+  ms *= 1.25;
   const desde = R;
   return new Promise(res => {
     const t0 = performance.now(); let k = Math.floor(R / S);
@@ -337,14 +341,33 @@ const DRAMAS = [
     gato(); await globo('No, esperá.', 1100);
     await girar(atras(toca), 1700, suave);
   },
-  async () => { // fiaca
-    await girar(R + 520, 1700);
-    suena('pedo', .3); grillos(.8); await globo('Uf. Fiaca.', 1800);
-    await girar(R + 40, 1400, suave);
-    await globo('Bueno, va.', 900);
-    await girar(adelante(toca, 4), 3800);
+  async () => { // descarta a tres, uno por uno
+    const tres = otros(yo, toca).sort(() => Math.random() - .5).slice(0, 3);
+    for (const x of tres) {
+      await girar(adelante(x.id, 2), 3000);
+      real(); await globo(x.ruleta || `¿${x.nombre}? No.`, 2000);
+    }
+    await girar(adelante(toca, 4), 4200);
+  },
+  async () => { // se traba y hay que empujarla
+    const x = azar(otros(yo, toca));
+    await girar(adelante(x.id, 3), 4200);
+    suena('cano'); await globo('Se trabó.', 1500);
+    for (let i = 0; i < 3; i++) { await girar(R + 6, 500, suave); tick(); await globo(['Empujá…', 'Más…', 'Un poquito más…'][i], 900); }
+    await globo('Ahí va.', 800);
+    await girar(adelante(toca, 5), 5200);
+  },
+  async () => { // le pregunta a dos y ninguno sirve
+    const [a, b] = otros(yo, toca).sort(() => Math.random() - .5);
+    await girar(adelante(a.id, 3), 4000);
+    await globo(a.ruleta || `¿${a.nombre}?`, 1900);
+    await girar(adelante(b.id, 2), 3200);
+    await globo(b.ruleta || `¿${b.nombre}?`, 1900);
+    await globo('Bueno, ninguno. Otra.', 1200);
+    await girar(adelante(toca, 4), 4600);
   },
 ];
+const INTERLUDIOS = ['Mmm, no me convence.', 'Otra vuelta, por las dudas.', 'Esperá, no estaba mirando.', 'Una más y listo.', 'La última, lo juro.'];
 let dramaPrev = -1;
 async function ruleta(vivo) {
   etapa('ruleta'); armarRuleta();
@@ -352,8 +375,13 @@ async function ruleta(vivo) {
   await new Promise(r => $('#btnGirar').onclick = r);
   if (!vivo()) return;
   $('#btnGirar').hidden = true;
-  let d; do d = Math.floor(Math.random() * DRAMAS.length); while (d === dramaPrev); dramaPrev = d;
-  await DRAMAS[d]();
+  /* larga a propósito: varias vueltas seguidas, cada una con su drama */
+  const orden = DRAMAS.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 4);
+  for (let k = 0; k < orden.length; k++) {
+    if (!vivo()) return;
+    await DRAMAS[orden[k]]();
+    if (k < orden.length - 1) { await globo(`¿${POR_ID[toca].nombre}?`, 1300); real(); await globo(INTERLUDIOS[k], 1600); }
+  }
   if (!vivo()) return;
   fanfarria(); aplausos(.3); await globo(`¡${POR_ID[toca].nombre}!`, 1500);
   $('#m1').textContent = POR_ID[toca].nombre;
@@ -441,7 +469,7 @@ async function tiroAlPato(vivo) {
   feria.onpointerdown = e => { if (!e.target.closest('.pato')) { tiro(); } };
   let terminar;
   const termino = new Promise(r => terminar = r);
-  for (let s = 15; s >= 0 && !fin; s--) {
+  for (let s = 20; s >= 0 && !fin; s--) {
     $('#tiroTiempo').textContent = s;
     if (!vivo() || saltar.tiro) break;
     const r = await Promise.race([espera(1000).then(() => 0), termino.then(() => 1)]);
