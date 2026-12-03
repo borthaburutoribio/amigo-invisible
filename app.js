@@ -101,6 +101,7 @@ const memes = [];
 for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) memes.push({ src: p.galeria[v], p });
 /* todas las fotos, en columnas que suben y bajan sin parar */
 memes.splice(6, 0, { src: 'fotos/extra/senora.jpg', p: { nombre: 'Señora random' } });
+memes.splice(2, 0, { src: 'fotos/extra/grupo-1.jpg', p: { nombre: 'Las chicas' } });
 const esCelu = matchMedia('(max-width:760px)').matches;
 const nCols = esCelu ? 3 : 5;
 const videos = memes.filter(m => m.src.endsWith('.mp4'));
