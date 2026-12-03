@@ -7,7 +7,7 @@ TYPE: Bowlby One para gritar, Rubik para hablar
 */
 :root{
   color-scheme:light;
-  --rosa:#ff5fb0;--rosa2:#ff2e88;--lima:#c6ff00;--azul:#2b3cff;--amar:#ffe600;--negro:#111;--blanco:#fffdf5;
+  --rosa:#c6ff00;--rosa2:#ff2e88;--lima:#c6ff00;--azul:#2b3cff;--amar:#ffe600;--negro:#111;--blanco:#fffdf5;
   --borde:4px solid var(--negro);--sombra:6px 6px 0 var(--negro);
 }
 *{box-sizing:border-box;min-width:0}
@@ -27,24 +27,28 @@ button{font:inherit}
 
 /* botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:52px;padding:12px 22px;border:var(--borde);border-radius:14px;
-  background:var(--amar);color:var(--negro);font-weight:900;font-size:17px;cursor:pointer;box-shadow:var(--sombra);text-decoration:none;
+  background:var(--azul);color:#fff;font-weight:900;font-size:17px;cursor:pointer;box-shadow:var(--sombra);text-decoration:none;
   transition:transform .12s,box-shadow .12s}
 .btn:hover{transform:translate(-2px,-2px) rotate(-1deg);box-shadow:8px 8px 0 var(--negro)}
 .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--negro)}
 .btn-grande{font-size:19px;min-height:60px}
-.btn-sec{background:var(--blanco)}
+.btn-sec{background:var(--blanco);color:var(--negro)}
 .btn:focus-visible,.volver:focus-visible,.saltar:focus-visible,.sonido:focus-visible,.elegir button:focus-visible,input:focus-visible{outline:4px solid var(--azul);outline-offset:3px}
 .botones{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1280px;margin:0 auto;min-height:100svh}
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:28px;align-items:center;padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1280px;margin:0 auto;min-height:100svh}
 .sello{display:inline-block;background:var(--negro);color:var(--amar);font-weight:800;padding:6px 12px;border-radius:8px;transform:rotate(-2deg);margin:0 0 18px;font-size:14px}
-h1{font-size:clamp(44px,8vw,96px);color:var(--negro)}
+h1{font-size:clamp(42px,6.2vw,84px);color:var(--negro)}
 h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);paint-order:stroke fill;text-shadow:6px 6px 0 var(--azul)}
+.hero-txt{position:relative;z-index:2}
 .bajada{font-size:clamp(17px,2vw,20px);max-width:34em;font-weight:600}
 .estado{font-weight:800;margin-top:18px;background:var(--blanco);border:3px solid var(--negro);display:inline-block;padding:6px 12px;border-radius:10px}
-.hero-caras{position:relative;aspect-ratio:1;max-width:560px;width:100%;justify-self:center}
-.hero-caras .cara{position:absolute;width:30%;animation:flota 5s ease-in-out infinite}
+.hero-caras{columns:4 110px;column-gap:14px;max-height:88svh;overflow:hidden;padding:10px 8px 0;
+  -webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.meme{break-inside:avoid;margin:0 0 18px;position:relative;border:var(--borde);border-radius:10px;overflow:hidden;background:#fff;box-shadow:var(--sombra);transform:rotate(var(--r))}
+.meme img{display:block;width:100%;height:auto}
+.meme figcaption{position:absolute;left:6px;right:6px;bottom:8px;text-align:center;font:400 clamp(13px,1.3vw,18px)/1.05 Impact,"Anton","Bowlby One",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;overflow-wrap:anywhere}
 @keyframes flota{50%{transform:translateY(-14px) rotate(var(--r2,6deg))}}
 
 /* cara (placeholder o foto) */
@@ -65,7 +69,10 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .ficha .cara{width:96px}
 .ficha h3{font-size:28px;margin:12px 0 4px}
 .ficha p{margin:0;font-size:15px}
-.ficha .apodo{font-weight:800;margin:-2px 0 6px;color:var(--rosa2)}
+.ficha .apodo{font-weight:800;margin:-2px 0 6px;color:var(--azul)}
+.frase{font-family:"Bowlby One";font-size:20px;margin:6px 0!important;line-height:1.2}
+.datos-p{margin:8px 0 0;padding-left:1.1em;font-size:15px}
+.datos-p li{margin:2px 0}
 .ficha .vacio{opacity:.55;font-style:italic}
 .pasos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:p}
 .pasos li{background:var(--blanco);color:var(--negro);border:var(--borde);border-radius:18px;padding:22px;box-shadow:var(--sombra);font-size:17px;counter-increment:p;position:relative;padding-top:56px}
@@ -155,7 +162,7 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 
 @media(max-width:760px){
   .hero{grid-template-columns:1fr;min-height:0;padding-top:24px}
-  .hero-caras{max-width:380px;order:-1}
+  .hero-caras{max-height:560px;columns:2 120px}
   .pasos,.datos{grid-template-columns:1fr}
   .pasos{gap:34px}
 }

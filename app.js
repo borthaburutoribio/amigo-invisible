@@ -24,12 +24,15 @@ $('#sonido').addEventListener('click', e => {
 
 /* ---------- inicio ---------- */
 
-const POS = [[2,4],[36,0],[68,6],[0,38],[35,34],[70,38],[4,70],[38,68],[69,70]];
-$('#heroCaras').innerHTML = GENTE.map((p, i) =>
-  cara(p).replace('class="cara ', `style="left:${POS[i][0]}%;top:${POS[i][1]}%;--r:${(i % 3 - 1) * 8}deg;--r2:${(i % 2 ? -1 : 1) * 7}deg;animation-delay:${-i * 0.6}s" class="cara `)
-    .replace(/style="--c:([^"]+)"/, 'data-c="$1"')
-).join('');
-document.querySelectorAll('#heroCaras .cara').forEach(c => c.style.setProperty('--c', c.dataset.c));
+/* portada: muro de memes con sus fotos y sus frases, mezclado cada vez que entrás */
+const memes = GENTE.flatMap(p => (p.galeria || []).slice(0, 3).map((src, i) => ({ src, p,
+  txt: [p.frase || p.datos?.[0], p.datos?.[1], p.datos?.[2]][i] || '' })))
+  .sort(() => Math.random() - .5).slice(0, 14);
+$('#heroCaras').innerHTML = memes.map((m, i) => `
+  <figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][i % 8]}deg">
+    <img src="${m.src}" alt="${esc(m.p.nombre)}" loading="${i < 6 ? 'eager' : 'lazy'}">
+    ${m.txt ? `<figcaption>${esc(m.txt)}</figcaption>` : ''}
+  </figure>`).join('');
 
 const nada = t => `<span class="vacio">${t}</span>`;
 $('#fichas').innerHTML = GENTE.map((p, i) => `
@@ -37,12 +40,13 @@ $('#fichas').innerHTML = GENTE.map((p, i) => `
     ${cara(p)}
     <h3>${esc(p.nombre)}</h3>
     ${p.apodo ? `<p class="apodo">${esc(p.apodo)}</p>` : ''}
-    <p>${p.frase ? '“' + esc(p.frase) + '”' : ''}</p>
+    ${p.frase ? `<p class="frase">“${esc(p.frase)}”</p>` : ''}
+    <ul class="datos-p">${(p.datos || []).map(d => `<li>${esc(d)}</li>`).join('')}</ul>
   </article>`).join('');
 
-$('#estado').textContent = window.SORTEO
-  ? 'Ya se sorteó. Entrá con tu contraseña.'
-  : 'Todavía no se sorteó.';
+$('#estado').textContent = !window.SORTEO ? 'Todavía no se sorteó.'
+  : window.SORTEO.prueba ? 'Modo prueba: por ahora solo entra Toro.'
+  : 'Ya se sorteó. Entrá con tu contraseña.';
 
 /* ---------- navegación ---------- */
 function ir(v) {
@@ -68,7 +72,7 @@ $('#fLogin').addEventListener('submit', async e => {
   e.preventDefault();
   const err = $('#errLogin'), btn = $('#btnLogin');
   if (!loginId) return err.textContent = 'Elegí quién sos.';
-  if (!window.SORTEO) return err.textContent = 'Todavía no se hizo el sorteo.';
+  if (!window.SORTEO || !window.SORTEO.sobres[loginId]) return err.textContent = 'Todavía no se hizo el sorteo.';
   btn.disabled = true; err.textContent = 'Entrando…';
   const k = await clavesDesde(loginId, $('#passL').value.trim().toLowerCase());
   const r = abrir(k.secretKey, window.SORTEO.sobres[loginId] || '');
@@ -105,9 +109,9 @@ async function carga(vivo) {
   const me = POR_ID[yo].nombre, [a, b] = otros(yo, toca).sort(() => Math.random() - .5);
   const pasos = [
     [9, 'Mezclando nombres…'],
-    [27, `Sacando a ${a.nombre}…`],
+    [27, a.carga || `Sacando a ${a.nombre}…`],
     [46, `Volviendo a meter a ${a.nombre}…`],
-    [68, `Preguntándole a ${b.nombre}…`],
+    [68, b.carga || `Preguntándole a ${b.nombre}…`],
     [12, 'Se trabó. De nuevo.'],
     [74, 'Ahora sí…'],
     [99, 'Casi…'],
@@ -177,7 +181,7 @@ const DRAMAS = [
   async () => { // indecisa: va, vuelve, va
     const x = azar(otros(yo, toca));
     await girar(adelante(x.id, 4), 4500);
-    await globo(`¿${x.nombre}?`, 1300);
+    await globo(x.ruleta || `¿${x.nombre}?`, 1900);
     const y = azar(otros(yo, toca, x.id));
     await girar(adelante(y.id, 0), 1200, suave);
     await globo('No, esperá.', 1100);
@@ -247,7 +251,7 @@ async function noticiero(vivo) {
   const t = POR_ID[toca], me = POR_ID[yo];
   const n = $('#e-noti'); n.classList.remove('on'); $('#notiSello').classList.remove('on');
   $('#notiFoto').innerHTML = cara(t); $('#zocalo').textContent = '';
-  const tit = ['Desempate en vivo', 'La raspadita se equivocó', `${me.nombre} ya sabe a quién le regala`];
+  const tit = ['Desempate en vivo', 'La raspadita se equivocó', ...(t.datos || []).map(d => `${t.nombre}: ${d.toLowerCase()}`)];
   $('#notiTicker').textContent = [...tit, ...tit].join('   ·   ');
   await espera(150); n.classList.add('on'); bocina();
   const txt = `A ${me.nombre.toUpperCase()} LE TOCÓ ${t.nombre.toUpperCase()}. GANÓ LA RULETA.`;
@@ -268,8 +272,10 @@ function final() {
   $('#finalCara').innerHTML = cara(t);
   $('#finalNombre').textContent = t.nombre;
   $('#finalFicha').innerHTML = `
-    <p><b>Le gusta:</b> ${t.leGusta ? esc(t.leGusta) : nada('a completar')}</p>
-    <p><b>No le regales:</b> ${t.noRegalar ? esc(t.noRegalar) : nada('a completar')}</p>`;
+    ${t.frase ? `<p class="frase">“${esc(t.frase)}”</p>` : ''}
+    <ul class="datos-p">${(t.datos || []).map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+    ${t.leGusta ? `<p><b>Le gusta:</b> ${esc(t.leGusta)}</p>` : ''}
+    ${t.noRegalar ? `<p><b>No le regales:</b> ${esc(t.noRegalar)}</p>` : ''}`;
   $('#evidencia').innerHTML = (t.galeria || []).map((src, i) =>
     `<img src="${src}" alt="Foto de ${esc(t.nombre)}" loading="lazy" style="--r:${[-4, 3, -2, 5, -3, 2][i % 6]}deg">`).join('');
   $('#evidenciaTit').hidden = !(t.galeria || []).length;
