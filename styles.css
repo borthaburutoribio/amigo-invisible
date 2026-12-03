@@ -249,3 +249,22 @@ button.ficha{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100
   .reglas-tit{animation:none}
 }
 html{overflow-x:clip}
+
+/* tiro al pato */
+.feria{position:relative;height:clamp(300px,52svh,440px);margin:6px auto 16px;border:var(--borde);border-radius:18px;box-shadow:var(--sombra);overflow:hidden;background:linear-gradient(#2b3cff,#0b1b4d);cursor:crosshair;touch-action:manipulation}
+.toldo{position:absolute;inset:0 0 auto;height:34px;background:repeating-linear-gradient(90deg,#e3001b 0 36px,#fff 36px 72px);border-bottom:var(--borde);z-index:3;-webkit-mask:radial-gradient(18px at 18px 100%,#0000 98%,#000) 0 0/36px 100%;mask:radial-gradient(18px at 18px 100%,#0000 98%,#000) 0 0/36px 100%}
+.carril{position:absolute;left:0;right:0;top:calc(var(--y) + 34px);height:10px;background:#7a4a1e;border-top:3px solid var(--negro);border-bottom:3px solid var(--negro)}
+.pato{position:absolute;width:clamp(58px,9vw,84px);aspect-ratio:1;transform:translateY(-62%);padding:0;border:0;background:none;cursor:crosshair;z-index:2;transition:transform .35s cubic-bezier(.5,-0.4,.7,1),opacity .35s}
+.pato .cara{width:100%;box-shadow:3px 3px 0 var(--negro);pointer-events:none}
+.pato .pico{position:absolute;right:-14px;top:46%;border-left:18px solid #ff9c00;border-top:8px solid transparent;border-bottom:8px solid transparent;filter:drop-shadow(1px 0 0 #111)}
+.pato .palo{position:absolute;left:50%;top:96%;width:6px;height:40px;margin-left:-3px;background:#7a4a1e;border:2px solid var(--negro);z-index:-1}
+.pato.cae{transform:translateY(-62%) rotateX(85deg) translateY(30px);opacity:.15;pointer-events:none}
+.pato.burla::after{content:attr(data-dice);position:absolute;left:50%;bottom:105%;transform:translateX(-50%);white-space:nowrap;background:#fff;border:3px solid var(--negro);border-radius:12px;padding:2px 8px;font-weight:900;font-size:14px;color:var(--negro);animation:aparece2 1.4s forwards}
+.pato.ganador{z-index:4}
+.tiro-hud{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:space-between;z-index:3}
+.tiro-hud span{background:var(--amar);border:3px solid var(--negro);border-radius:999px;padding:2px 12px;font-weight:900}
+.tiro-fin{position:absolute;inset:34px 0 0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0b1b4dd9;color:#fff;text-align:center;padding:10px}
+.tiro-fin .cara{width:clamp(110px,22vw,170px);animation:gira .8s cubic-bezier(.3,1.5,.6,1)}
+.tiro-fin b{font-family:"Bowlby One";font-size:clamp(34px,8vw,60px);line-height:1}
+.tiro-fin span{font-weight:900;font-size:clamp(16px,3.4vw,22px);background:#0b8a00;border:3px solid #fff;border-radius:10px;padding:4px 12px;transform:rotate(-3deg)}
+.tiro .saltar{display:block;margin:10px auto 0}

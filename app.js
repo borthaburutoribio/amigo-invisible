@@ -60,7 +60,7 @@ const scratch = (c = 0) => { ruido(.12, .12, c, 900, 4); ruido(.1, .12, c + .13,
 const pop = (c = 0) => glide(1500, 300, .07, 'sine', .1, c);
 const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine', .03, c + i * .09 + (i > 3 ? .4 : 0)); };
 /* audios reales (sonidos/) */
-const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1', gato: 'sonidos/gato.mp3?v=1' };
+const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1', gato: 'sonidos/gato.mp3?v=1', cafecito: 'sonidos/cafecito.mp3?v=1', pedo: 'sonidos/pedo.mp3?v=1', amongus: 'sonidos/amongus.mp3?v=1', cano: 'sonidos/cano.mp3?v=1' };
 const precarga = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => { const a = new Audio(u); a.preload = 'auto'; return [k, a]; }));
 function suena(k, c = 0, vol = .9, max = 0) {
   if (!sonidoOn) return;
@@ -73,7 +73,7 @@ function butterfly() { if (!sonidoOn) return; parar(); cancion = precarga.butter
 function parar() { if (cancion) { cancion.pause(); cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
 const ABSURDOS = [faaah, (c) => suena('gato', c), boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
-const REALES = [c => faaah(c), c => gallina(c, 2.5), c => suena('gato', c)];
+const REALES = [c => faaah(c), c => gallina(c, 2.5), c => suena('gato', c), c => suena('cafecito', c, .9, 3), c => suena('pedo', c), c => suena('cano', c)];
 let ultimoReal = -1;
 const real = (c = 0) => { let i; do i = Math.floor(Math.random() * REALES.length); while (i === ultimoReal); ultimoReal = i; REALES[i](c); };
 const absurdo = () => Math.random() < .6 ? real() : azar(ABSURDOS)();
@@ -109,13 +109,24 @@ const cols = Array.from({ length: nCols }, () => []);
 memes.forEach((m, i) => cols[i % nCols].push({ ...m, i }));
 /* los 3 videos arriba de todo, en columnas distintas: es lo primero que se ve al entrar */
 const colVideo = esCelu ? [0, 1, 2] : [0, 2, 4];
-videos.forEach((v, k) => cols[colVideo[k % colVideo.length]].splice(1, 0, { ...v, i: k }));
+/* las columnas pares suben (el video entra desde abajo), las impares bajan (entra desde arriba): así cruzan toda la pantalla */
+videos.forEach((v, k) => cols[colVideo[k % colVideo.length]].unshift({ ...v, i: k }));
 const mini = src => src.replace(/\/([^/]+\.jpg)$/, '/mini/$1');
 const tile = (m, pronto) => `<figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][m.i % 8]}deg">${medio(mini(m.src), m.p.nombre, pronto)}</figure>`;
 $('#heroCaras').innerHTML = cols.map((c, k) => `
   <div class="muro-col${k % 2 ? ' baja' : ''}" style="--t:${70 + k * 9}s">
     <div class="muro-in">${c.map(m => tile(m, true)).join('')}${c.map(m => tile(m, true)).join('')}</div>
   </div>`).join('');
+requestAnimationFrame(() => {
+  const H = $('#heroCaras').clientHeight;
+  document.querySelectorAll('#heroCaras .muro-col:not(.baja) .muro-in').forEach(col => {
+    const tiles = [...col.children], n = tiles.length / 2;
+    if (!tiles[0].querySelector('video')) return;
+    let j = tiles.findIndex(f => f.offsetTop + f.offsetHeight > H * .92);
+    if (j < 1 || j >= n) return;
+    [0, n].forEach(o => col.insertBefore(col.children[o], col.children[o + j + 1] || null));
+  });
+});
 
 const nada = t => `<span class="vacio">${t}</span>`;
 $('#fichas').innerHTML = GENTE.map((p, i) => `
@@ -229,7 +240,7 @@ async function show() {
   $('#marcador').hidden = false;
   await ruleta(vivo); if (!vivo()) return;
   await raspadita(vivo); if (!vivo()) return;
-  await noticiero(vivo); if (!vivo()) return;
+  await tiroAlPato(vivo); if (!vivo()) return;
   final();
 }
 
@@ -251,7 +262,7 @@ async function carga(vivo) {
     [99, 'Casi…'],
     [100, 'Listo.'],
   ];
-  $('#cargaTit').textContent = `Hola, ${me}`;
+  $('#cargaTit').textContent = `Hola, ${me}`; suena('cafecito', .2, .9);
   $('#cargaCaras').innerHTML = GENTE.map((p, i) => cara(p).replace('class="cara ', `style="animation-delay:${i * .12}s" class="cara `)).join('');
   for (const [pct, msg] of pasos) {
     if (!vivo() || saltar.carga) break;
@@ -328,7 +339,7 @@ const DRAMAS = [
   },
   async () => { // fiaca
     await girar(R + 520, 1700);
-    pedorreta(.3); grillos(.8); await globo('Uf. Fiaca.', 1800);
+    suena('pedo', .3); grillos(.8); await globo('Uf. Fiaca.', 1800);
     await girar(R + 40, 1400, suave);
     await globo('Bueno, va.', 900);
     await girar(adelante(toca, 4), 3800);
@@ -386,37 +397,68 @@ async function raspadita(vivo) {
   await new Promise(r => $('#btnRaspSig').onclick = r);
 }
 
-/* 4. noticiero desempata */
-const candidato = (p, de) => `<span class="noti-de">${de}</span>${cara(p)}<b>${esc(p.nombre)}</b><i class="noti-x" aria-hidden="true">✕</i><span class="noti-gana">GANA</span>`;
-async function noticiero(vivo) {
-  etapa('noti'); saltar.noti = false;
-  const t = POR_ID[toca], f = raspFalso, me = POR_ID[yo];
-  const n = $('#e-noti'); n.classList.remove('on');
-  const A = $('#notiA'), B = $('#notiB');
-  A.className = B.className = 'noti-cand';
-  A.innerHTML = candidato(t, 'Ruleta'); B.innerHTML = candidato(f, 'Raspadita');
-  $('#zocalo').textContent = '';
-  const tit = ['Desempate en vivo', `Ruleta: ${t.nombre}`, `Raspadita: ${f.nombre}`, 'Gana el que suma 2'];
-  $('#notiTicker').textContent = [...tit, ...tit].join('   ·   ');
-  await espera(150); n.classList.add('on'); bocina();
-  const escribir = async txt => {
-    for (let i = 0; i <= txt.length; i++) {
-      if (!vivo() || saltar.noti) break;
-      $('#zocalo').textContent = txt.slice(0, i); if (i % 3 === 0) beep(900, 0.015, 'square', 0.025);
-      await espera(45);
+/* 4. tiro al pato (arreglado: al que te toca no lo podés bajar) */
+async function tiroAlPato(vivo) {
+  etapa('tiro'); saltar.tiro = false; $('#e-tiro .saltar').hidden = false;
+  const t = POR_ID[toca], feria = $('#feria'), cont = $('#patos');
+  $('#tiroFin').hidden = true; $('#btnTiroSig').hidden = true; $('#tiroNota').hidden = false;
+  const blancos = GENTE.filter(p => p.id !== yo);
+  cont.innerHTML = blancos.map(p => `<button type="button" class="pato" data-id="${p.id}" aria-label="Dispararle a ${esc(p.nombre)}">${cara(p)}<span class="pico"></span><span class="palo"></span></button>`).join('');
+  const W = () => feria.clientWidth;
+  const patos = [...cont.children].map((el, i) => ({ el, id: el.dataset.id, carril: i % 3, x: (i * 137) % 600, v: (55 + Math.random() * 60) * (i % 3 === 1 ? -1 : 1), vivo: true, esquiva: 0 }));
+  const ubicar = p => { p.el.style.left = p.x + 'px'; p.el.style.top = [22, 50, 78][p.carril] + '%'; };
+  patos.forEach(ubicar);
+  let bajados = 0, fin = false, last = performance.now();
+  const loop = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const w = W(), pw = patos[0].el.offsetWidth;
+    for (const p of patos) {
+      if (!p.vivo) continue;
+      const vel = p.id === toca && p.esquiva > now ? p.v * 4 : p.v;
+      p.x += vel * dt;
+      if (p.x > w) p.x = -pw; if (p.x < -pw) p.x = w;
+      ubicar(p);
     }
-    $('#zocalo').textContent = txt;
+    if (!fin) requestAnimationFrame(loop);
   };
-  await escribir(`VA 1 A 1. ¿${t.nombre.toUpperCase()} O ${f.nombre.toUpperCase()}?`);
-  tambor(1.6);
-  for (let i = 0; i < 6 && vivo() && !saltar.noti; i++) { A.classList.toggle('foco', i % 2 === 0); B.classList.toggle('foco', i % 2 === 1); tick(); await espera(260); }
-  A.classList.remove('foco'); B.classList.remove('foco');
-  B.classList.add('pierde'); caño(); faaah(.2); trombon(1.6); await espera(saltar.noti ? 0 : 500);
-  A.classList.add('gana'); fanfarria(); aplausos(.2); bocinazo(.1); vineBoom(.9);
+  requestAnimationFrame(loop);
+  const FRASES_ESQUIVA = ['¡Ni en pedo!', 'Jaja no', 'Erraste', '¿Eso es todo?', 'Mirá cómo esquivo', 'Casi'];
+  cont.onclick = e => {
+    const b = e.target.closest('.pato'); if (!b || fin) return;
+    const p = patos.find(x => x.el === b); if (!p.vivo) return;
+    tiro();
+    if (p.id === toca) { // esquiva
+      p.carril = (p.carril + 1 + Math.floor(Math.random() * 2)) % 3; p.v = -p.v; p.esquiva = performance.now() + 700;
+      b.classList.remove('burla'); b.offsetWidth; b.classList.add('burla');
+      b.dataset.dice = azar(FRASES_ESQUIVA); Math.random() < .5 ? suena('gato') : boing();
+      return;
+    }
+    p.vivo = false; b.classList.add('cae'); bajados++;
+    $('#tiroBajados').textContent = bajados + (bajados === 1 ? ' bajado' : ' bajados');
+    azar([() => faaah(), () => gallina(0, 1.6), () => suena('pedo'), () => suena('cano'), () => suena('cano'), () => suena('gato')])();
+    if (bajados === patos.length - 1) terminar();
+  };
+  feria.onpointerdown = e => { if (!e.target.closest('.pato')) { tiro(); } };
+  let terminar;
+  const termino = new Promise(r => terminar = r);
+  for (let s = 15; s >= 0 && !fin; s--) {
+    $('#tiroTiempo').textContent = s;
+    if (!vivo() || saltar.tiro) break;
+    const r = await Promise.race([espera(1000).then(() => 0), termino.then(() => 1)]);
+    if (r) break;
+  }
+  fin = true; if (!vivo()) return;
+  // los que quedaron se caen solos; queda el que te toca
+  patos.forEach(p => { if (p.vivo && p.id !== toca) { p.vivo = false; p.el.classList.add('cae'); } });
+  const g = patos.find(p => p.id === toca); g.el.classList.add('ganador');
+  $('#tiroNota').hidden = true;
+  $('#tiroFin').innerHTML = `${cara(t)}<b>${esc(t.nombre)}</b><span>No lo pudiste bajar. Gana 2 a 1.</span>`;
+  $('#tiroFin').hidden = false; suena('amongus'); $('#e-tiro .saltar').hidden = true;
   $('#m3').textContent = t.nombre;
-  await escribir(`GANA ${t.nombre.toUpperCase()}, 2 A 1. ${me.nombre.toUpperCase()} LE REGALA A ${t.nombre.toUpperCase()}.`);
-  for (let i = 0; i < 30 && vivo() && !saltar.noti; i++) await espera(100);
+  $('#btnTiroSig').hidden = false;
+  await Promise.race([new Promise(r => $('#btnTiroSig').onclick = r), new Promise(r => { const i = setInterval(() => { if (!vivo()) { clearInterval(i); r(); } }, 300); })]);
 }
+const tiro = () => { ruido(.08, .2, 0, 600, .6); glide(180, 60, .12, 'square', .08); };
 
 /* 5. final */
 function final() {

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
 <!-- ============ EL SHOW ============ -->
 <section id="v-show" class="vista show">
   <div class="marcador" id="marcador" hidden>
-    <span>1 · Ruleta <b id="m1">–</b></span><span>2 · Raspadita <b id="m2">–</b></span><span>3 · Noticiero <b id="m3">–</b></span>
+    <span>1 · Ruleta <b id="m1">–</b></span><span>2 · Raspadita <b id="m2">–</b></span><span>3 · Tiro al pato <b id="m3">–</b></span>
   </div>
 
   <!-- 1. carga absurda -->
@@ -72,7 +72,7 @@
     <ol class="rondas">
       <li style="--r:-4deg"><b>1</b>Ruleta</li>
       <li style="--r:3deg"><b>2</b>Raspadita</li>
-      <li style="--r:-2deg"><b>3</b>Noticiero</li>
+      <li style="--r:-2deg"><b>3</b>Tiro al pato</li>
     </ol>
     <button class="btn btn-grande" id="btnReglas">Entendido</button>
   </div>
@@ -104,21 +104,20 @@
     <button class="btn btn-grande" id="btnRaspSig" hidden>Ronda 3: desempate</button>
   </div>
 
-  <!-- 4. noticiero -->
-  <div class="etapa noti" id="e-noti" hidden>
-    <div class="noti-top"><span class="canal">AMIGO INVISIBLE 2026</span><span class="vivo">EN VIVO</span></div>
-    <div class="noti-ult">ÚLTIMO MOMENTO</div>
-    <div class="noti-pantalla">
-      <p class="noti-preg">Desempate</p>
-      <div class="noti-duelo">
-        <div class="noti-cand" id="notiA"></div>
-        <span class="noti-vs">VS</span>
-        <div class="noti-cand" id="notiB"></div>
-      </div>
+  <!-- 4. tiro al pato -->
+  <div class="etapa tiro" id="e-tiro" hidden>
+    <p class="ronda-de">Ronda 3 de 3</p>
+    <h2>Tiro al pato</h2>
+    <p class="nota" id="tiroNota">Bajá a todos. El que quede en pie, gana.</p>
+    <div class="feria" id="feria">
+      <div class="toldo" aria-hidden="true"></div>
+      <div class="carril" style="--y:22%"></div><div class="carril" style="--y:50%"></div><div class="carril" style="--y:78%"></div>
+      <div id="patos"></div>
+      <div class="tiro-hud"><span id="tiroTiempo">15</span><span id="tiroBajados">0 bajados</span></div>
+      <div class="tiro-fin" id="tiroFin" hidden></div>
     </div>
-    <div class="zocalo"><b id="zocalo"></b></div>
-    <div class="noti-ticker"><div id="notiTicker"></div></div>
-    <button class="saltar" data-saltar="noti">Saltar</button>
+    <button class="btn btn-grande" id="btnTiroSig" hidden>Ver resultado</button>
+    <button class="saltar" data-saltar="tiro">Saltar</button>
   </div>
 
   <!-- 5. final -->
@@ -158,8 +157,8 @@
 <button class="sonido" id="sonido" aria-pressed="true" title="Sonido">Sonido: sí</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl-fast.min.js"></script>
-<script src="core.js?v=36"></script>
-<script src="data.js?v=36"></script>
-<script src="app.js?v=36"></script>
+<script src="core.js?v=39"></script>
+<script src="data.js?v=39"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
