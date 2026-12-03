@@ -95,7 +95,7 @@ const memes = [];
 for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) memes.push({ src: p.galeria[v], p });
 /* todas las fotos, en columnas que suben y bajan sin parar */
 memes.splice(6, 0, { src: 'fotos/extra/senora.jpg', p: { nombre: 'Señora random' } });
-const nCols = matchMedia('(max-width:760px)').matches ? 2 : 4;
+const nCols = matchMedia('(max-width:760px)').matches ? 3 : 5;
 const cols = Array.from({ length: nCols }, () => []);
 memes.forEach((m, i) => cols[i % nCols].push({ ...m, i }));
 const tile = (m, pronto) => `<figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][m.i % 8]}deg">${medio(m.src, m.p.nombre, pronto)}</figure>`;
