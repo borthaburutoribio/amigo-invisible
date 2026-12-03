@@ -60,7 +60,7 @@ const scratch = (c = 0) => { ruido(.12, .12, c, 900, 4); ruido(.1, .12, c + .13,
 const pop = (c = 0) => glide(1500, 300, .07, 'sine', .1, c);
 const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine', .03, c + i * .09 + (i > 3 ? .4 : 0)); };
 /* audios reales (sonidos/) */
-const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1', gato: 'sonidos/gato.mp3?v=1', cafecito: 'sonidos/cafecito.mp3?v=1', pedo: 'sonidos/pedo.mp3?v=1', amongus: 'sonidos/amongus.mp3?v=1', cano: 'sonidos/cano.mp3?v=1' };
+const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1', gato: 'sonidos/gato.mp3?v=1', cafecito: 'sonidos/cafecito.mp3?v=1', pedo: 'sonidos/pedo.mp3?v=1', amongus: 'sonidos/amongus.mp3?v=1', cano: 'sonidos/cano.mp3?v=1', papoi: 'sonidos/papoi.mp3?v=1' };
 const precarga = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => { const a = new Audio(u); a.preload = 'auto'; return [k, a]; }));
 function suena(k, c = 0, vol = .9, max = 0) {
   if (!sonidoOn) return;
@@ -73,7 +73,7 @@ function butterfly() { if (!sonidoOn) return; parar(); cancion = precarga.butter
 function parar() { if (cancion) { cancion.pause(); cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
 const ABSURDOS = [faaah, (c) => suena('gato', c), boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
-const REALES = [c => faaah(c), c => gallina(c, 2.5), c => suena('gato', c), c => suena('cafecito', c, .9, 3), c => suena('pedo', c), c => suena('cano', c)];
+const REALES = [c => faaah(c), c => gallina(c, 2.5), c => suena('gato', c), c => suena('cafecito', c, .9, 3), c => suena('pedo', c), c => suena('cano', c), c => suena('papoi', c, .9, 3)];
 let ultimoReal = -1;
 const real = (c = 0) => { let i; do i = Math.floor(Math.random() * REALES.length); while (i === ultimoReal); ultimoReal = i; REALES[i](c); };
 const absurdo = () => Math.random() < .6 ? real() : azar(ABSURDOS)();
@@ -430,7 +430,7 @@ async function tiroAlPato(vivo) {
     if (p.id === toca) { // esquiva
       p.carril = (p.carril + 1 + Math.floor(Math.random() * 2)) % 3; p.v = -p.v; p.esquiva = performance.now() + 700;
       b.classList.remove('burla'); b.offsetWidth; b.classList.add('burla');
-      b.dataset.dice = azar(FRASES_ESQUIVA); Math.random() < .5 ? suena('gato') : boing();
+      b.dataset.dice = azar(FRASES_ESQUIVA); azar([() => suena('gato'), () => suena('papoi', 0, .9, 2), boing])();
       return;
     }
     p.vivo = false; b.classList.add('cae'); bajados++;
