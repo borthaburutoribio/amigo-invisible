@@ -60,13 +60,30 @@ const scratch = (c = 0) => { ruido(.12, .12, c, 900, 4); ruido(.1, .12, c + .13,
 const pop = (c = 0) => glide(1500, 300, .07, 'sine', .1, c);
 const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine', .03, c + i * .09 + (i > 3 ? .4 : 0)); };
 const ABSURDOS = [boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
-/* voz robot que dice las frases */
-function decir(txt, agudo = Math.random() < .5) {
-  if (!sonidoOn || !('speechSynthesis' in window)) return;
-  try { const u = new SpeechSynthesisUtterance(txt); u.lang = /[a-z]{12,}|bruh/i.test(txt) ? 'en-US' : 'es-AR';
-    u.pitch = agudo ? 2 : .1; u.rate = agudo ? 1.3 : .75; u.volume = .9; speechSynthesis.speak(u); } catch {}
+/* gritos brainrot: "faaaahh", "uuuuh", "aaaa"… (voz sintetizada con formantes, sin palabras) */
+const VOCALES = { a: [800, 1150, 2900], e: [530, 1840, 2480], o: [450, 800, 2830], u: [325, 700, 2530] };
+function grito({ v = 'a', f1 = 220, f2 = 140, d = 1.1, vol = .35, ese = false, c = 0, vib = 6 } = {}) {
+  if (!sonidoOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + c, out = ac.createGain(), o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f1, t + (ese ? .12 : 0)); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    lfo.frequency.value = vib; lg.gain.value = f1 * .03; lfo.connect(lg).connect(o.frequency);
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(vol, t + (ese ? .16 : .05));
+    out.gain.setValueAtTime(vol, t + d * .7); out.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    VOCALES[v].forEach((fr, i) => { const bp = ac.createBiquadFilter(), g = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = 9; g.gain.value = [1, .6, .25][i]; o.connect(bp).connect(g).connect(out); });
+    out.connect(ac.destination); o.start(t); lfo.start(t); o.stop(t + d + .05); lfo.stop(t + d + .05);
+    if (ese) ruido(.16, .25, c, 5000, .8);
+  } catch {}
 }
-const absurdo = () => azar(ABSURDOS)();
+const faaah = (c = 0) => grito({ v: 'a', f1: 260, f2: 150, d: 1.2, ese: true, c });
+const uuuh = (c = 0) => grito({ v: 'u', f1: 180, f2: 90, d: 1.1, c, vib: 4 });
+const aaaa = (c = 0) => grito({ v: 'a', f1: 620, f2: 700, d: .9, c, vib: 9, vol: .25 });
+const ehhh = (c = 0) => grito({ v: 'e', f1: 140, f2: 110, d: .8, c, vib: 3 });
+const ooo = (c = 0) => grito({ v: 'o', f1: 200, f2: 320, d: .7, c });
+const GRITOS = [faaah, faaah, uuuh, aaaa, ehhh, ooo];
+const gritito = (c = 0) => azar(GRITOS)(c);
+ABSURDOS.push(faaah, faaah, uuuh, aaaa, ehhh, ooo);
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
 const bocina = () => { beep(140, 0.35, 'sawtooth', 0.08); beep(110, 0.35, 'sawtooth', 0.08, 0.05); };
 const fanfarria = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.18, 'triangle', 0.09, i * 0.13));
@@ -134,7 +151,7 @@ function abrirPerfil(id) {
   el.hidden = false; document.body.style.overflow = 'hidden';
   rodear($('#perfilFotos'), p.galeria || [], p.nombre);
   if (p.dichos) setTimeout(() => burbuja(p), 700);
-  vineBoom(); setTimeout(() => decir(p.nombre, Math.random() < .5), 300); $('#perfilCerrar').focus();
+  vineBoom(); gritito(.25); $('#perfilCerrar').focus();
 }
 function cerrarPerfil() { $('#perfil').hidden = true; $('#perfilFotos').innerHTML = ''; document.body.style.overflow = ''; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-perfil]'); if (b) abrirPerfil(b.dataset.perfil); });
@@ -151,7 +168,7 @@ function burbuja(p = azar(HABLAN)) {
   b.style.setProperty('--r', (Math.random() * 10 - 5).toFixed(1) + 'deg');
   b.innerHTML = `${cara(p)}<span>${esc(azar(p.dichos))}</span>`;
   $('#burbujas').appendChild(b); setTimeout(() => b.remove(), 3400);
-  if (ac) { const t = b.querySelector('span').textContent; azar([vineBoom, bonk, pato, boing])(); setTimeout(() => decir(t), 250); }
+  if (ac) { azar([vineBoom, bonk, pato, boing])(); gritito(.2); }
 }
 setInterval(() => { if (!document.hidden && $('#perfil').hidden && $('#v-login:not(.activa)') && $('#burbujas').childElementCount < 2) burbuja(); }, 2600);
 
@@ -292,7 +309,7 @@ async function globo(txt, ms = 1600) {
 const DRAMAS = [
   async () => { // se marea y te pone a vos
     await girar(adelante(yo, 5), 4800);
-    bocina(); vineBoom(.1); await globo(`¿Vos mismo?`, 1900);
+    bocina(); vineBoom(.1); ehhh(.3); await globo(`¿Vos mismo?`, 1900);
     silbato(); await globo('Perdón, me mareé.', 1300);
     await girar(adelante(toca, 0), 2600, suave);
   },
@@ -358,7 +375,7 @@ async function raspadita(vivo) {
   });
   if (!vivo()) return;
   cv.style.opacity = 0; cv.style.pointerEvents = 'none';
-  vineBoom(); trombon(.5); caño(2.3);
+  vineBoom(); faaah(.2); trombon(1.2); caño(3);
   $('#m2').textContent = falso.nombre;
   $('#raspMsg').innerHTML = `Ruleta: <b>${esc(POR_ID[toca].nombre)}</b>. Raspadita: <b>${esc(falso.nombre)}</b>. 1 a 1.`;
   $('#raspMsg').hidden = false; $('#btnRaspSig').hidden = false;
@@ -390,7 +407,7 @@ async function noticiero(vivo) {
   tambor(1.6);
   for (let i = 0; i < 6 && vivo() && !saltar.noti; i++) { A.classList.toggle('foco', i % 2 === 0); B.classList.toggle('foco', i % 2 === 1); tick(); await espera(260); }
   A.classList.remove('foco'); B.classList.remove('foco');
-  B.classList.add('pierde'); caño(); vineBoom(.2); trombon(.6); await espera(saltar.noti ? 0 : 500);
+  B.classList.add('pierde'); caño(); vineBoom(.2); uuuh(.4); trombon(1.2); await espera(saltar.noti ? 0 : 500);
   A.classList.add('gana'); fanfarria(); aplausos(.2); bocinazo(.1); vineBoom(.9);
   $('#m3').textContent = t.nombre;
   await escribir(`GANA ${t.nombre.toUpperCase()}, 2 A 1. ${me.nombre.toUpperCase()} LE REGALA A ${t.nombre.toUpperCase()}.`);
@@ -409,7 +426,7 @@ function final() {
   $('#finalFicha').hidden = !$('#finalFicha').textContent.trim();
   rodear($('#evidencia'), t.galeria || [], t.nombre);
   fanfarria(); confeti(); aplausos(.4); bocinazo(.2); vineBoom(.8); for (let i = 0; i < 7; i++) setTimeout(absurdo, 1300 + i * 550);
-  setTimeout(() => decir(t.nombre + '!', true), 700); if (t.dichos) setTimeout(() => decir(azar(t.dichos)), 2200);
+  faaah(.6); aaaa(2.2);
 }
 function confeti() {
   const cols = ['#ffe600', '#c6ff00', '#2b3cff', '#ff2e88', '#fff'];
