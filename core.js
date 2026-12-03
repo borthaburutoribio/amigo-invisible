@@ -56,7 +56,7 @@ function abrir(secretKey, sobreB64) {
   try {
     const u = b64.dec(sobreB64);
     const m = nacl.box.open(u.slice(56), u.slice(32, 56), u.slice(0, 32), secretKey);
-    return m ? new TextDecoder().decode(m) : null;
+    return m ? new TextDecoder().decode(m).trim() : null;
   } catch { return null; }
 }
 
@@ -68,8 +68,10 @@ function sortear(pubs) {
     const j = r[0] % (i + 1);
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
+  const destino = {};
+  ids.forEach((id, i) => { destino[id] = ids[(i + 1) % ids.length]; });
   const sobres = {};
-  ids.forEach((id, i) => { sobres[id] = sellar(pubs[id], ids[(i + 1) % ids.length]); });
+  for (const id of Object.keys(pubs).sort()) sobres[id] = sellar(pubs[id], destino[id].padEnd(8)); // orden alfabético: no delata la ronda
   return sobres; // la lista "ids" se pierde acá
 }
 

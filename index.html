@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -18,10 +18,9 @@
   <section class="hero">
     <div class="hero-txt">
             <h1>Amigo Invisible <span>2026</span></h1>
-      <p class="bajada">Entrás con tu contraseña y te enterás a quién le regalás. Nadie más lo ve, ni Toro.</p>
+      <p class="bajada">Entrás con tu contraseña y te enterás a quién le regalás.</p>
       <div class="botones">
         <button class="btn btn-grande" data-ir="login">Entrar</button>
-        <button class="btn btn-sec" data-ir="registro">Crear mi contraseña</button>
       </div>
       <p class="estado" id="estado"></p>
     </div>
@@ -36,45 +35,13 @@
   <section class="band band-azul">
     <h2>Cómo funciona</h2>
     <ol class="pasos">
-      <li><b>Cada uno se crea su contraseña.</b> La página te da un código y se lo mandás a Toro. Con ese código no se puede ver nada.</li>
-      <li><b>Toro hace el sorteo.</b> Cada resultado queda cifrado y solo se abre con la contraseña de cada uno.</li>
-      <li><b>Entrás y te enterás.</b> Ruleta, raspadita y noticiero, al mejor de 3.</li>
+      <li><b>Toro te pasa tu contraseña.</b> Cada uno tiene la suya.</li>
+      <li><b>Entrás y elegís tu cara.</b> Ponés la contraseña.</li>
+      <li><b>Te enterás.</b> Ruleta, raspadita y noticiero, al mejor de 3.</li>
     </ol>
   </section>
 
-  <section class="band band-lima">
-    <h2>El intercambio</h2>
-    <div class="datos" id="datos"></div>
-  </section>
-
-  <footer class="pie">Si te olvidás la contraseña antes del sorteo, avisale a Toro y te creás otra.</footer>
 </main>
-
-<!-- ============ REGISTRO ============ -->
-<section id="v-registro" class="vista pantalla">
-  <button class="volver" data-ir="home">← Volver</button>
-  <h2>Creá tu contraseña</h2>
-  <p class="nota">1. Elegí quién sos.</p>
-  <div class="elegir" id="elegirReg"></div>
-  <form id="fReg" class="form">
-    <label for="pass1">2. Inventá una contraseña (mínimo 4 letras)</label>
-    <input id="pass1" type="password" autocomplete="new-password" required minlength="4">
-    <label for="pass2">3. Repetila</label>
-    <input id="pass2" type="password" autocomplete="new-password" required minlength="4">
-    <p class="aviso">No se la digas a nadie. Si te la olvidás, no se puede recuperar.</p>
-    <button class="btn btn-grande" type="submit">Generar mi código</button>
-    <p class="error" id="errReg" role="alert"></p>
-  </form>
-  <div id="regListo" class="listo" hidden>
-    <h3>Listo, <span id="regNombre"></span></h3>
-    <p>Mandale este código a Toro. No es tu contraseña.</p>
-    <code id="regCodigo"></code>
-    <div class="botones">
-      <a class="btn btn-grande" id="regWa" href="#" target="_blank" rel="noopener">Mandar por WhatsApp</a>
-      <button class="btn btn-sec" id="regCopiar" type="button">Copiar código</button>
-    </div>
-  </div>
-</section>
 
 <!-- ============ LOGIN ============ -->
 <section id="v-login" class="vista pantalla">
@@ -161,8 +128,8 @@
 <button class="sonido" id="sonido" aria-pressed="true" title="Sonido">Sonido: sí</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl-fast.min.js"></script>
-<script src="core.js"></script>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

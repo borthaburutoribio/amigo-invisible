@@ -40,9 +40,6 @@ $('#fichas').innerHTML = GENTE.map((p, i) => `
     <p>${p.frase ? '“' + esc(p.frase) + '”' : ''}</p>
   </article>`).join('');
 
-$('#datos').innerHTML = [['Presupuesto', EVENTO.presupuesto], ['Fecha', EVENTO.fecha], ['Lugar', EVENTO.lugar]]
-  .map(([k, v]) => `<div class="dato"><small>${k}</small><strong>${esc(v)}</strong></div>`).join('');
-
 $('#estado').textContent = window.SORTEO
   ? 'Ya se sorteó. Entrá con tu contraseña.'
   : 'Todavía no se sorteó.';
@@ -64,30 +61,6 @@ function selector(cont, onPick) {
   });
 }
 
-/* ---------- registro ---------- */
-let regId = null;
-selector($('#elegirReg'), id => { regId = id; $('#errReg').textContent = ''; });
-$('#fReg').addEventListener('submit', async e => {
-  e.preventDefault();
-  const p1 = $('#pass1').value, p2 = $('#pass2').value, err = $('#errReg');
-  if (!regId) return err.textContent = 'Primero elegí quién sos.';
-  if (p1.length < 4) return err.textContent = 'Mínimo 4 letras.';
-  if (p1 !== p2) return err.textContent = 'Las dos contraseñas no coinciden.';
-  err.textContent = 'Generando…';
-  const k = await clavesDesde(regId, p1);
-  const codigo = `${PREFIJO}:${regId}:${b64.enc(k.publicKey)}`;
-  err.textContent = '';
-  $('#fReg').hidden = true; $('#elegirReg').hidden = true;
-  $('#regNombre').textContent = POR_ID[regId].nombre;
-  $('#regCodigo').textContent = codigo;
-  $('#regWa').href = 'https://wa.me/?text=' + encodeURIComponent(`Mi código para el amigo invisible: ${codigo}`);
-  $('#regListo').hidden = false;
-});
-$('#regCopiar').addEventListener('click', async e => {
-  try { await navigator.clipboard.writeText($('#regCodigo').textContent); e.currentTarget.textContent = 'Copiado'; }
-  catch { e.currentTarget.textContent = 'Copialo a mano'; }
-});
-
 /* ---------- login ---------- */
 let yo = null, toca = null, loginId = null;
 selector($('#elegirLogin'), id => { loginId = id; $('#errLogin').textContent = ''; });
@@ -97,7 +70,7 @@ $('#fLogin').addEventListener('submit', async e => {
   if (!loginId) return err.textContent = 'Elegí quién sos.';
   if (!window.SORTEO) return err.textContent = 'Todavía no se hizo el sorteo.';
   btn.disabled = true; err.textContent = 'Entrando…';
-  const k = await clavesDesde(loginId, $('#passL').value);
+  const k = await clavesDesde(loginId, $('#passL').value.trim().toLowerCase());
   const r = abrir(k.secretKey, window.SORTEO.sobres[loginId] || '');
   btn.disabled = false;
   if (!r || !POR_ID[r]) return err.textContent = 'Contraseña incorrecta.';
@@ -296,8 +269,7 @@ function final() {
   $('#finalNombre').textContent = t.nombre;
   $('#finalFicha').innerHTML = `
     <p><b>Le gusta:</b> ${t.leGusta ? esc(t.leGusta) : nada('a completar')}</p>
-    <p><b>No le regales:</b> ${t.noRegalar ? esc(t.noRegalar) : nada('a completar')}</p>
-    <p><b>Presupuesto:</b> ${esc(EVENTO.presupuesto)} · <b>Fecha:</b> ${esc(EVENTO.fecha)}</p>`;
+    <p><b>No le regales:</b> ${t.noRegalar ? esc(t.noRegalar) : nada('a completar')}</p>`;
   $('#evidencia').innerHTML = (t.galeria || []).map((src, i) =>
     `<img src="${src}" alt="Foto de ${esc(t.nombre)}" loading="lazy" style="--r:${[-4, 3, -2, 5, -3, 2][i % 6]}deg">`).join('');
   $('#evidenciaTit').hidden = !(t.galeria || []).length;
