@@ -60,18 +60,19 @@ const scratch = (c = 0) => { ruido(.12, .12, c, 900, 4); ruido(.1, .12, c + .13,
 const pop = (c = 0) => glide(1500, 300, .07, 'sine', .1, c);
 const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine', .03, c + i * .09 + (i > 3 ? .4 : 0)); };
 /* audios reales (sonidos/) */
-const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1' };
+const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1', gato: 'sonidos/gato.mp3?v=1' };
 const precarga = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => { const a = new Audio(u); a.preload = 'auto'; return [k, a]; }));
 function suena(k, c = 0, vol = .9, max = 0) {
   if (!sonidoOn) return;
   setTimeout(() => { try { const a = precarga[k].cloneNode(); a.volume = vol; a.play().catch(() => {}); if (max) setTimeout(() => a.pause(), max * 1000); } catch {} }, c * 1000);
 }
 const faaah = (c = 0) => suena('faaah', c);
+const gato = (c = 0) => suena('gato', c);
 let cancion = null;
 function butterfly() { if (!sonidoOn) return; parar(); cancion = precarga.butterfly.cloneNode(); cancion.volume = .9; cancion.play().catch(() => {}); }
 function parar() { if (cancion) { cancion.pause(); cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
-const ABSURDOS = [faaah, boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
+const ABSURDOS = [faaah, (c) => suena('gato', c), boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
 const bocina = () => { beep(140, 0.35, 'sawtooth', 0.08); beep(110, 0.35, 'sawtooth', 0.08, 0.05); };
 const fanfarria = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.18, 'triangle', 0.09, i * 0.13));
@@ -309,7 +310,7 @@ const DRAMAS = [
     await globo(x.ruleta || `¿${x.nombre}?`, 1900);
     const y = azar(otros(yo, toca, x.id));
     await girar(adelante(y.id, 0), 1200, suave);
-    pato(); scratch(); await globo('No, esperá.', 1100);
+    gato(); await globo('No, esperá.', 1100);
     await girar(atras(toca), 1700, suave);
   },
   async () => { // fiaca
@@ -365,7 +366,7 @@ async function raspadita(vivo) {
   });
   if (!vivo()) return;
   cv.style.opacity = 0; cv.style.pointerEvents = 'none';
-  faaah(); trombon(1.6); caño(3);
+  faaah(); gato(1.4);
   $('#m2').textContent = falso.nombre;
   $('#raspMsg').innerHTML = `Ruleta: <b>${esc(POR_ID[toca].nombre)}</b>. Raspadita: <b>${esc(falso.nombre)}</b>. 1 a 1.`;
   $('#raspMsg').hidden = false; $('#btnRaspSig').hidden = false;
