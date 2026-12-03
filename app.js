@@ -302,7 +302,7 @@ async function carga(vivo) {
     $('#barra').style.width = pct + '%'; $('#barraPct').textContent = pct + '%'; $('#cargaMsg').textContent = msg;
     const quien = [a, b, c, d].find(x => x.carga === msg); if (quien?.aparicion) aparecer(quien.aparicion);
     pct < 20 && msg.startsWith('Se trabó') ? gallina(0, 2.5) : absurdo();
-    await espera(1000);
+    await espera(Math.max(1900, 900 + msg.length * 55));
   }
 }
 
