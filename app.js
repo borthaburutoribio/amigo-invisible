@@ -10,11 +10,26 @@ const ctx = () => (ac = ac || new (window.AudioContext || window.webkitAudioCont
 /* iPhone: que suene aunque esté en silencio */
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
 /* el navegador no deja sonar nada hasta que la persona toca algo: con el primer toque se destraba todo */
+function wavSilencio(seg = 1, sr = 8000) {
+  const n = seg * sr, b = new ArrayBuffer(44 + n), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, sr, true); d.setUint32(28, sr, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+const silencio = new Audio(wavSilencio()); silencio.loop = true; silencio.preload = 'auto'; silencio.setAttribute('playsinline', '');
+let destrabado = false;
 function destrabar() {
   try {
-    const c = ctx(); if (c.state !== 'running') c.resume();
+    const c = ctx(); if (c.state !== 'running') c.resume().catch(() => {});
     const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
   } catch {}
+  if (silencio.paused) silencio.play().catch(() => {});
+  if (!destrabado) {
+    destrabado = true;
+    /* cada audio real se arranca y se para una vez dentro del toque: después el celu los deja sonar solos */
+    Object.values(pool).flat().forEach(a => { a.muted = true; const pr = a.play(); if (pr) pr.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); });
+  }
 }
 ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown', 'click'].forEach(ev => addEventListener(ev, destrabar, { capture: true, passive: true }));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
@@ -74,6 +89,14 @@ const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine',
 /* audios reales (sonidos/) */
 const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1', gato: 'sonidos/gato.mp3?v=1', cafecito: 'sonidos/cafecito.mp3?v=1', pedo: 'sonidos/pedo.mp3?v=1', amongus: 'sonidos/amongus.mp3?v=1', cano: 'sonidos/cano.mp3?v=1', papoi: 'sonidos/papoi.mp3?v=1' };
 const precarga = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => { const a = new Audio(u); a.preload = 'auto'; return [k, a]; }));
+var pool = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => [k, [0, 1, 2].map(() => { const a = new Audio(u); a.preload = 'auto'; a.setAttribute('playsinline', ''); return a; })]));
+const poolI = {};
+function tocarPool(k, vol, max) {
+  const lista = pool[k]; poolI[k] = ((poolI[k] || 0) + 1) % lista.length;
+  const a = lista[poolI[k]]; a.pause(); a.currentTime = 0; a.volume = vol; a.muted = false; a.play().catch(() => {});
+  if (max) setTimeout(() => a.pause(), max * 1000);
+  return a;
+}
 const buffers = {};
 Object.entries(AUDIOS).forEach(([k, u]) => {
   fetch(u).then(r => r.arrayBuffer()).then(ab => new Promise((ok, mal) => ctx().decodeAudioData(ab, ok, mal))).then(buf => { buffers[k] = buf; }).catch(() => {});
@@ -87,16 +110,16 @@ function tocarBuffer(k, c, vol, max) {
 }
 function suena(k, c = 0, vol = .9, max = 0) {
   if (!sonidoOn) return;
-  if (buffers[k]) { try { tocarBuffer(k, c, vol, max); return; } catch {} }
-  setTimeout(() => { try { const a = precarga[k].cloneNode(); a.volume = vol; a.play().catch(() => {}); if (max) setTimeout(() => a.pause(), max * 1000); } catch {} }, c * 1000);
+  if (buffers[k] && ac && ac.state === 'running') { try { tocarBuffer(k, c, vol, max); return; } catch {} }
+  setTimeout(() => { try { tocarPool(k, vol, max); } catch {} }, c * 1000);
 }
 const faaah = (c = 0) => suena('faaah', c);
 const gato = (c = 0) => suena('gato', c);
 let cancion = null;
 function butterfly() {
   if (!sonidoOn) return; parar();
-  if (buffers.butterfly) { try { cancion = tocarBuffer('butterfly', 0, .9, 0); return; } catch {} }
-  cancion = precarga.butterfly.cloneNode(); cancion.volume = .9; cancion.play().catch(() => {});
+  if (buffers.butterfly && ac && ac.state === 'running') { try { cancion = tocarBuffer('butterfly', 0, .9, 0); return; } catch {} }
+  cancion = tocarPool('butterfly', .9, 0);
 }
 function parar() { if (cancion) { try { cancion.stop ? cancion.stop() : cancion.pause(); } catch {} cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
@@ -224,6 +247,7 @@ function burbuja(p = azar(HABLAN), conRuido = false) {
   b.style.setProperty('--r', (Math.random() * 10 - 5).toFixed(1) + 'deg');
   b.innerHTML = `${cara(p)}<span>${esc(azar(p.dichos))}</span>`;
   $('#burbujas').appendChild(b); setTimeout(() => b.remove(), 3400);
+  if (!conRuido && $('#v-show.activa')) azar([pop, boing, bonk, resorte, silbato, grillos, pato])();
   if (conRuido) real();
 }
 setInterval(() => { if (!document.hidden && $('#perfil').hidden && $('#v-login:not(.activa)') && $('#burbujas').childElementCount < 2) burbuja(); }, 2600);
@@ -277,7 +301,7 @@ function tele(on) {
   if (!on) { t.hidden = true; v.pause(); v.muted = true; t.classList.remove('sonando'); return; }
   teleN = (teleN + 1) % TODOS_VIDEOS.length;
   v.muted = true; t.classList.remove('sonando');
-  v.src = TODOS_VIDEOS[teleN]; t.hidden = false; v.play().catch(() => {});
+  v.src = TODOS_VIDEOS[teleN]; t.hidden = false; v.play().catch(() => {}); azar([pop, scratch, boing])();
 }
 $('#tele').addEventListener('click', () => {
   const t = $('#tele'), v = t.querySelector('video'); v.muted = !v.muted; if (!v.muted) v.play().catch(() => {});
