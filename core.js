@@ -10,7 +10,7 @@ const GENTE = [
     datos: ['Estudia derecho', 'Insoportable (lo dice él)', 'Se pelea todo el tiempo con Cali', 'Lo ama Cristian'],
     ruleta: '¿Toro? Insoportable. Siguiente.', carga: 'Toro está siendo insoportable…',
     galeria: Array.from({ length: 15 }, (_, i) => `fotos/toro/toro-${i + 2}.jpg`) },
-  { id: 'athi', nombre: 'Athi', color: '#ff2e88', foto: 'fotos/athi/cara.jpg', frase: 'bruh', dichos: ['bruhhh'],
+  { id: 'athi', nombre: 'Athi', color: '#ff2e88', foto: 'fotos/athi/cara.jpg', frase: 'bruhhhh', dichos: ['bruhhhh'],
     datos: ['Hace mil deportes', 'La más chica del grupo', 'Sigue en el colegio'],
     ruleta: '¿Athi? No, que Bastián se pone celoso.', carga: 'Sacando a Athi. Bastián se ponía celoso…',
     galeria: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/athi/athi-${n}.jpg`) },
