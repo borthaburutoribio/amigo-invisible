@@ -354,7 +354,7 @@ const DRAMAS = [
   async () => { // indecisa: va, vuelve, va
     const x = azar(otros(yo, toca));
     await girar(adelante(x.id, 4), 4500);
-    await globo(x.ruleta || `¿${x.nombre}?`, 1900);
+    await globo(dichoRuleta(x) || `¿${x.nombre}?`, 1900);
     const y = azar(otros(yo, toca, x.id));
     await girar(adelante(y.id, 0), 1200, suave);
     gato(); await globo('No, esperá.', 1100);
@@ -364,7 +364,7 @@ const DRAMAS = [
     const tres = otros(yo, toca).sort(() => Math.random() - .5).slice(0, 3);
     for (const x of tres) {
       await girar(adelante(x.id, 2), 3000);
-      real(); await globo(x.ruleta || `¿${x.nombre}? No.`, 2000);
+      real(); await globo(dichoRuleta(x) || `¿${x.nombre}? No.`, 2000);
     }
     await girar(adelante(toca, 4), 4200);
   },
@@ -379,9 +379,9 @@ const DRAMAS = [
   async () => { // le pregunta a dos y ninguno sirve
     const [a, b] = otros(yo, toca).sort(() => Math.random() - .5);
     await girar(adelante(a.id, 3), 4000);
-    await globo(a.ruleta || `¿${a.nombre}?`, 1900);
+    await globo(dichoRuleta(a) || `¿${a.nombre}?`, 1900);
     await girar(adelante(b.id, 2), 3200);
-    await globo(b.ruleta || `¿${b.nombre}?`, 1900);
+    await globo(dichoRuleta(b) || `¿${b.nombre}?`, 1900);
     await globo('Bueno, ninguno. Otra.', 1200);
     await girar(adelante(toca, 4), 4600);
   },
@@ -396,7 +396,7 @@ async function ruleta(vivo) {
   $('#btnGirar').hidden = true;
   /* 5 giros, cambiando de dirección: adelante, atrás, adelante, atrás, adelante */
   const [a, b, c, d] = otros(yo, toca).sort(() => Math.random() - .5);
-  const di = x => { if (x.aparicion) aparecer(x.aparicion); return globo(x.ruleta || `¿${x.nombre}? No.`, x.aparicion ? 2600 : 1900); };
+  const di = x => { if (x.aparicion) aparecer(x.aparicion); return globo(dichoRuleta(x) || `¿${x.nombre}? No.`, x.aparicion ? 2600 : 1900); };
   await girar(adelante(a.id, 3), 4200); real(); await di(a);
   if (!vivo()) return;
   await girar(atras(b.id), 2200, suave); await di(b);
@@ -413,6 +413,8 @@ async function ruleta(vivo) {
   $('#ruletaAviso').hidden = false; $('#btnRuletaSig').hidden = false;
   await new Promise(r => $('#btnRuletaSig').onclick = r);
 }
+
+const dichoRuleta = x => Array.isArray(x.ruleta) ? azar(x.ruleta) : x.ruleta;
 
 /* una foto que aparece de golpe en el medio de la pantalla */
 function aparecer(src) {
