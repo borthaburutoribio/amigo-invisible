@@ -98,7 +98,16 @@ const medio = (src, nombre, pronto) => src.endsWith('.mp4')
 /* portada: muro de fotos, siempre en el mismo orden (una de cada uno por vuelta) */
 const vueltas = Math.max(...GENTE.map(p => (p.galeria || []).length));
 const memes = [];
-for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) memes.push({ src: p.galeria[v], p });
+/* orden distinto en cada visita; las fotos más nuevas (números más altos) tienden a salir primero */
+const mezclar = a => a.map(x => [x, Math.random()]).sort((u, v) => u[1] - v[1]).map(x => x[0]);
+const nro = src => +(src.match(/-(\d+)\.jpg$/) || [0, 0])[1];
+const ordenHero = p => {
+  const g = p.galeria || [], vid = g.filter(x => x.endsWith('.mp4'));
+  const fotos = g.filter(x => !x.endsWith('.mp4')).map(x => [x, Math.random() + nro(x) / g.length * .6]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  return [...vid, ...fotos];
+};
+const galHero = new Map(GENTE.map(p => [p.id, ordenHero(p)]));
+for (let v = 0; v < vueltas; v++) for (const p of mezclar(GENTE)) { const g = galHero.get(p.id); if (g[v]) memes.push({ src: g[v], p }); }
 /* todas las fotos, en columnas que suben y bajan sin parar */
 memes.splice(6, 0, { src: 'fotos/extra/senora.jpg', p: { nombre: 'Señora random' } });
 memes.splice(2, 0, { src: 'fotos/extra/grupo-1.jpg', p: { nombre: 'Las chicas' } });
@@ -150,12 +159,14 @@ function rodear(cont, fotos, nombre) {
   for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) celdas.push([c, f]);
   celdas.sort(() => Math.random() - .5);
   const fotosOrden = [...fotos].sort(() => Math.random() - .5), soloFotos = fotos.filter(x => !x.endsWith('.mp4'));
-  const todo = celdas.map((_, i) => i < fotosOrden.length ? fotosOrden[i] : azar(soloFotos.length ? soloFotos : fotos));
+  /* primero todas una vez; después se repiten en orden, nunca la misma dos veces seguidas */
+  let resto = [];
+  const todo = celdas.map((_, i) => { if (i < fotosOrden.length) return fotosOrden[i]; if (!resto.length) resto = [...(soloFotos.length ? soloFotos : fotos)].sort(() => Math.random() - .5); return resto.pop(); });
   cont.innerHTML = celdas.map(([c, f], i) => {
     const x = c * (W - w) / Math.max(1, cols - 1) + (Math.random() - .5) * w * .45;
     const y = f * (H - h) / Math.max(1, filas - 1) + (Math.random() - .5) * h * .4;
     const dx = W / 2 - (x + w / 2), dy = H / 2 - (y + h / 2);
-    return `<figure ${todo[i].endsWith('.mp4') ? 'class="con-video" ' : ''}style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px;--r:${(Math.random() * 28 - 14).toFixed(1)}deg;--dx:${Math.round(dx)}px;--dy:${Math.round(dy)}px;--d:${(i * .035).toFixed(2)}s;z-index:${1 + Math.floor(Math.random() * 12)}">${medio(todo[i], nombre, true)}</figure>`;
+    return `<figure ${todo[i].endsWith('.mp4') ? 'class="con-video" ' : ''}style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px;--r:${(Math.random() * 28 - 14).toFixed(1)}deg;--dx:${Math.round(dx)}px;--dy:${Math.round(dy)}px;--d:${(i * .035).toFixed(2)}s;z-index:${(i < fotosOrden.length ? 14 : 1) + Math.floor(Math.random() * 12)}">${medio(todo[i], nombre, true)}</figure>`;
   }).join('');
   requestAnimationFrame(() => cont.querySelectorAll('figure').forEach(f => f.classList.add('boom')));
 }
