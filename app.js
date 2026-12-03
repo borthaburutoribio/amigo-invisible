@@ -24,13 +24,17 @@ $('#sonido').addEventListener('click', e => {
 
 /* ---------- inicio ---------- */
 
+const medio = (src, nombre, pronto) => src.endsWith('.mp4')
+  ? `<video src="${src}" autoplay muted loop playsinline preload="metadata" aria-label="Video de ${esc(nombre)}"></video>`
+  : `<img src="${src}" alt="${esc(nombre)}" loading="${pronto ? 'eager' : 'lazy'}">`;
+
 /* portada: muro de fotos, siempre en el mismo orden (una de cada uno por vuelta) */
 const vueltas = Math.max(...GENTE.map(p => (p.galeria || []).length));
 const memes = [];
 for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) memes.push({ src: p.galeria[v], p });
 $('#heroCaras').innerHTML = memes.slice(0, 32).map((m, i) => `
   <figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][i % 8]}deg">
-    <img src="${m.src}" alt="${esc(m.p.nombre)}" loading="${i < 10 ? 'eager' : 'lazy'}">
+    ${medio(m.src, m.p.nombre, i < 10)}
   </figure>`).join('');
 
 const nada = t => `<span class="vacio">${t}</span>`;
@@ -90,6 +94,7 @@ async function show() {
   const vivo = () => run === corriendo;
   $('#marcador').hidden = true; ['m1', 'm2', 'm3'].forEach(m => $('#' + m).textContent = '–');
   await carga(vivo); if (!vivo()) return;
+  await reglas(vivo); if (!vivo()) return;
   $('#marcador').hidden = false;
   await ruleta(vivo); if (!vivo()) return;
   await raspadita(vivo); if (!vivo()) return;
@@ -123,6 +128,12 @@ async function carga(vivo) {
     pct < 20 && msg.startsWith('Se trabó') ? bocina() : beep(500 + pct * 6, 0.06, 'triangle');
     await espera(1000);
   }
+}
+
+/* aviso: es al mejor de 3 */
+async function reglas(vivo) {
+  etapa('reglas'); bocina();
+  await new Promise(r => $('#btnReglas').onclick = r);
 }
 
 /* 2. ruleta arreglada */
@@ -195,7 +206,7 @@ const DRAMAS = [
 let dramaPrev = -1;
 async function ruleta(vivo) {
   etapa('ruleta'); armarRuleta();
-  $('#btnGirar').hidden = false; $('#btnRuletaSig').hidden = true; $('#globo').hidden = true;
+  $('#btnGirar').hidden = false; $('#btnRuletaSig').hidden = true; $('#ruletaAviso').hidden = true; $('#globo').hidden = true;
   await new Promise(r => $('#btnGirar').onclick = r);
   if (!vivo()) return;
   $('#btnGirar').hidden = true;
@@ -204,7 +215,8 @@ async function ruleta(vivo) {
   if (!vivo()) return;
   fanfarria(); await globo(`¡${POR_ID[toca].nombre}!`, 1500);
   $('#m1').textContent = POR_ID[toca].nombre;
-  $('#btnRuletaSig').hidden = false;
+  $('#ruletaAviso').innerHTML = `Va 1 a 0 para <b>${esc(POR_ID[toca].nombre)}</b>. Todavía no es oficial: quedan 2 rondas.`;
+  $('#ruletaAviso').hidden = false; $('#btnRuletaSig').hidden = false;
   await new Promise(r => $('#btnRuletaSig').onclick = r);
 }
 
@@ -272,10 +284,23 @@ function final() {
     ${t.leGusta ? `<p><b>Le gusta:</b> ${esc(t.leGusta)}</p>` : ''}
     ${t.noRegalar ? `<p><b>No le regales:</b> ${esc(t.noRegalar)}</p>` : ''}`;
   $('#finalFicha').hidden = !$('#finalFicha').textContent.trim();
-  $('#evidencia').innerHTML = (t.galeria || []).map((src, i) =>
-    `<img src="${src}" alt="Foto de ${esc(t.nombre)}" loading="lazy" style="--r:${[-4, 3, -2, 5, -3, 2][i % 6]}deg">`).join('');
-  $('#evidenciaTit').hidden = !(t.galeria || []).length;
+  explotar(t);
   fanfarria(); confeti();
+}
+/* todas sus fotos explotan desde la cara y quedan desparramadas por la pantalla */
+function explotar(t) {
+  const fotos = t.galeria || [], ev = $('#evidencia');
+  ev.hidden = !fotos.length;
+  ev.innerHTML = fotos.map((src, i) => `<figure style="--r:${(Math.random() * 16 - 8).toFixed(1)}deg;--d:${(i * .06).toFixed(2)}s;z-index:${1 + Math.floor(Math.random() * 9)}">${medio(src, t.nombre, true)}</figure>`).join('');
+  requestAnimationFrame(() => {
+    const c = $('#finalCara').getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    ev.querySelectorAll('figure').forEach(f => {
+      const r = f.getBoundingClientRect();
+      f.style.setProperty('--dx', (cx - r.left - r.width / 2).toFixed(0) + 'px');
+      f.style.setProperty('--dy', (cy - r.top - r.height / 2).toFixed(0) + 'px');
+      f.classList.add('boom');
+    });
+  });
 }
 function confeti() {
   const cols = ['#ffe600', '#c6ff00', '#2b3cff', '#ff2e88', '#fff'];

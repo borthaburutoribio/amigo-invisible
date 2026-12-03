@@ -47,7 +47,7 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .hero-caras{columns:4 110px;column-gap:14px;max-height:88svh;overflow:hidden;padding:10px 8px 0;
   -webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .meme{break-inside:avoid;margin:0 0 18px;position:relative;border:var(--borde);border-radius:10px;overflow:hidden;background:#fff;box-shadow:var(--sombra);transform:rotate(var(--r))}
-.meme img{display:block;width:100%;height:auto}
+.meme img,.meme video{display:block;width:100%;height:auto}
 .meme figcaption{position:absolute;left:6px;right:6px;bottom:8px;text-align:center;font:400 clamp(13px,1.3vw,18px)/1.05 Impact,"Anton","Bowlby One",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;overflow-wrap:anywhere}
 @keyframes flota{50%{transform:translateY(-14px) rotate(var(--r2,6deg))}}
 
@@ -151,11 +151,26 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .final-nombre{font-family:"Bowlby One";font-size:clamp(56px,14vw,120px);line-height:1;margin:14px 0;color:var(--blanco);-webkit-text-stroke:4px var(--negro);paint-order:stroke fill;text-shadow:8px 8px 0 var(--azul)}
 .final-ficha{background:var(--blanco);border:var(--borde);border-radius:18px;padding:16px 20px;box-shadow:var(--sombra);text-align:left;max-width:520px;margin:0 auto 14px}
 .final-ficha p{margin:4px 0}
-.evid-tit{font-size:28px;margin-top:26px}
-.evidencia{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 6px 22px}
-.evidencia img{flex:none;width:min(62vw,230px);aspect-ratio:3/4;object-fit:cover;border:var(--borde);border-radius:12px;box-shadow:var(--sombra);transform:rotate(var(--r));scroll-snap-align:center;background:#fff}
+.evidencia{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-flow:dense;width:100vw;margin:26px 0 22px calc(50% - 50vw);padding:10px 4vw}
+.evidencia figure{margin:-6px;position:relative;transform:rotate(var(--r));opacity:0}
+.evidencia figure:nth-child(5n+1){grid-column:span 2;grid-row:span 2}
+.evidencia img,.evidencia video{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;border:var(--borde);border-radius:12px;box-shadow:var(--sombra);background:#fff}
+.evidencia figure.boom{animation:explota .9s cubic-bezier(.2,1.3,.5,1) var(--d) forwards}
+@keyframes explota{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1) rotate(0)}12%{opacity:1}to{opacity:1;transform:rotate(var(--r))}}
+.reglas{padding-top:10px}
+.reglas-pre{display:inline-block;background:#e3001b;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border:3px solid var(--negro);border-radius:999px;animation:titila .8s steps(1) 4}
+.reglas-tit{font-family:"Bowlby One";font-size:clamp(46px,11vw,96px);line-height:.95;margin:14px 0;color:var(--blanco);-webkit-text-stroke:4px var(--negro);paint-order:stroke fill;text-shadow:7px 7px 0 var(--azul);animation:pop2 .5s cubic-bezier(.3,1.6,.6,1)}
+.reglas-tit span{color:var(--amar)}
+@keyframes pop2{from{transform:scale(2.4) rotate(-8deg);opacity:0}}
+.reglas-txt{font-weight:800;font-size:clamp(17px,3.6vw,21px);max-width:520px;margin:0 auto 20px}
+.rondas{list-style:none;padding:0;margin:0 auto 26px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.rondas li{background:var(--blanco);border:var(--borde);border-radius:16px;box-shadow:var(--sombra);padding:12px 18px;font-weight:900;font-size:18px;transform:rotate(var(--r));display:flex;flex-direction:column;align-items:center;min-width:120px}
+.rondas b{font-family:"Bowlby One";font-size:40px;line-height:1;color:var(--azul)}
+.ronda-de{display:inline-block;margin:0 0 4px;background:var(--negro);color:var(--rosa);font-weight:900;padding:3px 12px;border-radius:999px;font-size:15px}
+.ronda-aviso{background:var(--blanco);border:var(--borde);border-radius:14px;box-shadow:var(--sombra);padding:10px 14px;font-weight:800;max-width:460px;margin:14px auto}
 .final .botones{justify-content:center}
 .confeti{position:fixed;top:-20px;width:12px;height:18px;z-index:50;pointer-events:none;animation:cae linear forwards}
+@keyframes aparece{to{opacity:1}}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
 
 .sonido{position:fixed;right:12px;bottom:12px;z-index:30;background:var(--blanco);border:3px solid var(--negro);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:44px;box-shadow:3px 3px 0 var(--negro)}
@@ -169,4 +184,7 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 @media(prefers-reduced-motion:reduce){
   .ticker-in,.noti-ticker div{animation-duration:80s}
   .hero-caras .cara{animation:none}
+  .evidencia figure.boom{animation:aparece .6s var(--d) forwards}
+  .reglas-tit{animation:none}
 }
+html{overflow-x:clip}

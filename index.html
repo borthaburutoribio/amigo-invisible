@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
 <!-- ============ EL SHOW ============ -->
 <section id="v-show" class="vista show">
   <div class="marcador" id="marcador" hidden>
-    <span>Ruleta <b id="m1">–</b></span><span>Raspadita <b id="m2">–</b></span><span>Noticiero <b id="m3">–</b></span>
+    <span>1 · Ruleta <b id="m1">–</b></span><span>2 · Raspadita <b id="m2">–</b></span><span>3 · Noticiero <b id="m3">–</b></span>
   </div>
 
   <!-- 1. carga absurda -->
@@ -63,28 +63,44 @@
     <button class="saltar" data-saltar="carga">Saltar</button>
   </div>
 
+  <!-- reglas: al mejor de 3 -->
+  <div class="etapa reglas" id="e-reglas" hidden>
+    <p class="reglas-pre">Atención</p>
+    <h2 class="reglas-tit">Es al mejor<br>de <span>3</span></h2>
+    <p class="reglas-txt">Lo que salga en la primera ronda no es el resultado.<br>Gana el que salga 2 veces.</p>
+    <ol class="rondas">
+      <li style="--r:-4deg"><b>1</b>Ruleta</li>
+      <li style="--r:3deg"><b>2</b>Raspadita</li>
+      <li style="--r:-2deg"><b>3</b>Noticiero</li>
+    </ol>
+    <button class="btn btn-grande" id="btnReglas">Entendido</button>
+  </div>
+
   <!-- 2. ruleta -->
   <div class="etapa" id="e-ruleta" hidden>
-    <h2>Ronda 1: la ruleta</h2>
+    <p class="ronda-de">Ronda 1 de 3</p>
+    <h2>La ruleta</h2>
     <div class="ruleta-wrap">
       <div class="puntero" aria-hidden="true"></div>
       <svg id="ruleta" viewBox="-210 -210 420 420" role="img" aria-label="Ruleta con las caras de los 9"></svg>
       <div class="globo" id="globo" hidden></div>
     </div>
     <button class="btn btn-grande" id="btnGirar">Girar</button>
-    <button class="btn btn-grande" id="btnRuletaSig" hidden>Siguiente ronda</button>
+    <p class="ronda-aviso" id="ruletaAviso" hidden></p>
+    <button class="btn btn-grande" id="btnRuletaSig" hidden>Ronda 2</button>
   </div>
 
   <!-- 3. raspadita -->
   <div class="etapa" id="e-rasp" hidden>
-    <h2>Ronda 2: la raspadita</h2>
+    <p class="ronda-de">Ronda 2 de 3</p>
+    <h2>La raspadita</h2>
     <p class="nota">Raspá con el dedo.</p>
     <div class="rasp">
       <div class="rasp-premio" id="raspPremio"></div>
       <canvas id="raspCanvas" width="300" height="360" aria-label="Raspadita: frotá para descubrir"></canvas>
     </div>
     <p class="rasp-msg" id="raspMsg" hidden></p>
-    <button class="btn btn-grande" id="btnRaspSig" hidden>Desempate</button>
+    <button class="btn btn-grande" id="btnRaspSig" hidden>Ronda 3: desempate</button>
   </div>
 
   <!-- 4. noticiero -->
@@ -107,7 +123,6 @@
     <div class="final-cara" id="finalCara"></div>
     <p class="final-nombre" id="finalNombre"></p>
     <div class="final-ficha" id="finalFicha"></div>
-    <h3 id="evidenciaTit" class="evid-tit">Fotos</h3>
     <div class="evidencia" id="evidencia"></div>
     <p class="nota">No le digas a nadie.</p>
     <div class="botones">
@@ -120,8 +135,8 @@
 <button class="sonido" id="sonido" aria-pressed="true" title="Sonido">Sonido: sí</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl-fast.min.js"></script>
-<script src="core.js?v=8"></script>
-<script src="data.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="core.js?v=10"></script>
+<script src="data.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
