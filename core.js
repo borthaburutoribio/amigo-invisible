@@ -7,14 +7,15 @@
 
 const GENTE = [
   { id: 'toro', nombre: 'Toro', color: '#2b3cff', foto: null, frase: null, leGusta: null, noRegalar: null },
-  { id: 'athi', nombre: 'Athi', color: '#ff2e88', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'athi', nombre: 'Athi', color: '#ff2e88', foto: 'fotos/athi/cara.jpg', frase: null, leGusta: null, noRegalar: null,
+    galeria: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/athi/athi-${n}.jpg`) },
   { id: 'cali', nombre: 'Cali', color: '#00c2a8', foto: null, frase: null, leGusta: null, noRegalar: null },
   { id: 'dani', nombre: 'Dani', color: '#ff7a00', foto: 'fotos/dani/cara.jpg', frase: null, leGusta: null, noRegalar: null,
     galeria: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `fotos/dani/dani-${n}.jpg`) },
   { id: 'emi',  nombre: 'Emi',  color: '#9b2cff', foto: null, frase: null, leGusta: null, noRegalar: null },
   { id: 'pitt', nombre: 'Pitt', color: '#e8e000', foto: null, frase: null, leGusta: null, noRegalar: null },
   { id: 'uma',  nombre: 'Uma',  color: '#ff4d2e', foto: 'fotos/uma/cara.jpg', frase: null, leGusta: null, noRegalar: null,
-    galeria: [1, 2, 3, 4, 5, 6].map(n => `fotos/uma/uma-${n}.jpg`) },
+    galeria: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `fotos/uma/uma-${n}.jpg`) },
   { id: 'vika', nombre: 'Vika', color: '#17b3ff', foto: null, frase: null, leGusta: null, noRegalar: null },
   { id: 'vlad', nombre: 'Vlad', apodo: 'Vladcito', color: '#7bd400', foto: 'fotos/vlad/cara.jpg', frase: null, leGusta: null, noRegalar: null,
     galeria: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/vlad/vlad-${n}.jpg`) },

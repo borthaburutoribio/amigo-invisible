@@ -23,12 +23,6 @@ $('#sonido').addEventListener('click', e => {
 });
 
 /* ---------- inicio ---------- */
-const TITULARES = [
-  'La ruleta niega estar arreglada', 'Vlad pide que el presupuesto sea en rublos', 'Expertos recomiendan no regalar medias otra vez',
-  'Se agotan los chocolates de último momento en todo el país', 'Toro jura que no sabe nada', 'La raspadita, investigada por mentir',
-  'Récord: alguien compró el regalo con más de 2 horas de anticipación', 'Encuesta: el 100% de los participantes cree que le va a tocar el peor',
-];
-$('#ticker').innerHTML = [...TITULARES, ...TITULARES].map(t => `<span>ÚLTIMO MOMENTO: ${esc(t)}</span>`).join('');
 
 const POS = [[2,4],[36,0],[68,6],[0,38],[35,34],[70,38],[4,70],[38,68],[69,70]];
 $('#heroCaras').innerHTML = GENTE.map((p, i) =>
@@ -43,15 +37,15 @@ $('#fichas').innerHTML = GENTE.map((p, i) => `
     ${cara(p)}
     <h3>${esc(p.nombre)}</h3>
     ${p.apodo ? `<p class="apodo">alias "${esc(p.apodo)}"</p>` : ''}
-    <p>${p.frase ? '“' + esc(p.frase) + '”' : nada('Frase célebre: próximamente')}</p>
+    <p>${p.frase ? '“' + esc(p.frase) + '”' : ''}</p>
   </article>`).join('');
 
 $('#datos').innerHTML = [['Presupuesto', EVENTO.presupuesto], ['Fecha', EVENTO.fecha], ['Lugar', EVENTO.lugar]]
   .map(([k, v]) => `<div class="dato"><small>${k}</small><strong>${esc(v)}</strong></div>`).join('');
 
 $('#estado').textContent = window.SORTEO
-  ? 'El sorteo ya se hizo. Entrá con tu contraseña.'
-  : 'Todavía no se sorteó: primero cada uno crea su contraseña.';
+  ? 'Ya se sorteó. Entrá con tu contraseña.'
+  : 'Todavía no se sorteó.';
 
 /* ---------- navegación ---------- */
 function ir(v) {
@@ -77,7 +71,7 @@ $('#fReg').addEventListener('submit', async e => {
   e.preventDefault();
   const p1 = $('#pass1').value, p2 = $('#pass2').value, err = $('#errReg');
   if (!regId) return err.textContent = 'Primero elegí quién sos.';
-  if (p1.length < 4) return err.textContent = 'Mínimo 4 letras. Dale, un poquito de esfuerzo.';
+  if (p1.length < 4) return err.textContent = 'Mínimo 4 letras.';
   if (p1 !== p2) return err.textContent = 'Las dos contraseñas no coinciden.';
   err.textContent = 'Generando…';
   const k = await clavesDesde(regId, p1);
@@ -86,7 +80,7 @@ $('#fReg').addEventListener('submit', async e => {
   $('#fReg').hidden = true; $('#elegirReg').hidden = true;
   $('#regNombre').textContent = POR_ID[regId].nombre;
   $('#regCodigo').textContent = codigo;
-  $('#regWa').href = 'https://wa.me/?text=' + encodeURIComponent(`Toro, este es mi código para el amigo invisible (no es mi contraseña): ${codigo}`);
+  $('#regWa').href = 'https://wa.me/?text=' + encodeURIComponent(`Mi código para el amigo invisible: ${codigo}`);
   $('#regListo').hidden = false;
 });
 $('#regCopiar').addEventListener('click', async e => {
@@ -101,12 +95,12 @@ $('#fLogin').addEventListener('submit', async e => {
   e.preventDefault();
   const err = $('#errLogin'), btn = $('#btnLogin');
   if (!loginId) return err.textContent = 'Elegí quién sos.';
-  if (!window.SORTEO) return err.textContent = 'Todavía no se hizo el sorteo. Falta que todos manden su código a Toro.';
-  btn.disabled = true; err.textContent = 'Verificando que seas vos…';
+  if (!window.SORTEO) return err.textContent = 'Todavía no se hizo el sorteo.';
+  btn.disabled = true; err.textContent = 'Entrando…';
   const k = await clavesDesde(loginId, $('#passL').value);
   const r = abrir(k.secretKey, window.SORTEO.sobres[loginId] || '');
   btn.disabled = false;
-  if (!r || !POR_ID[r]) return err.textContent = 'Contraseña incorrecta. ¿Seguro que sos ' + POR_ID[loginId].nombre + '?';
+  if (!r || !POR_ID[r]) return err.textContent = 'Contraseña incorrecta.';
   err.textContent = ''; $('#passL').value = '';
   yo = loginId; toca = r;
   ir('show'); show();
@@ -137,25 +131,23 @@ async function carga(vivo) {
   etapa('carga'); saltar.carga = false;
   const me = POR_ID[yo].nombre, [a, b] = otros(yo, toca).sort(() => Math.random() - .5);
   const pasos = [
-    [7, 'Despertando a la ruleta…'],
-    [18, `Revisando el historial de regalos de ${me}… preocupante`],
-    [33, `Descartando a ${a.nombre} por motivos legales…`],
-    [49, 'Sobornando a la raspadita…'],
-    [66, 'Calculando cuánto vas a gastar en serio (menos que el presupuesto)…'],
-    [11, 'Uy. Se borró todo. Recalculando…'],
-    [57, `Consultando con la mamá de ${b.nombre}…`],
+    [9, 'Mezclando nombres…'],
+    [27, `Sacando a ${a.nombre}…`],
+    [46, `Volviendo a meter a ${a.nombre}…`],
+    [68, `Preguntándole a ${b.nombre}…`],
+    [12, 'Se trabó. De nuevo.'],
+    [74, 'Ahora sí…'],
     [99, 'Casi…'],
     [99, 'Casi…'],
-    [99, '99% hace un rato largo, ya sé'],
-    [100, 'Listo. Que empiece el show.'],
+    [100, 'Listo.'],
   ];
-  $('#cargaTit').textContent = `Preparando el sorteo de ${me}`;
+  $('#cargaTit').textContent = `Hola, ${me}`;
   $('#cargaCaras').innerHTML = GENTE.map((p, i) => cara(p).replace('class="cara ', `style="animation-delay:${i * .12}s" class="cara `)).join('');
   for (const [pct, msg] of pasos) {
     if (!vivo() || saltar.carga) break;
     $('#barra').style.width = pct + '%'; $('#barraPct').textContent = pct + '%'; $('#cargaMsg').textContent = msg;
-    pct < 20 && msg.startsWith('Uy') ? bocina() : beep(500 + pct * 6, 0.06, 'triangle');
-    await espera(msg.startsWith('99%') ? 1500 : 1000);
+    pct < 20 && msg.startsWith('Se trabó') ? bocina() : beep(500 + pct * 6, 0.06, 'triangle');
+    await espera(1000);
   }
 }
 
@@ -205,14 +197,14 @@ async function globo(txt, ms = 1600) {
 const DRAMAS = [
   async () => { // se marea y te pone a vos
     await girar(adelante(yo, 5), 4800);
-    bocina(); await globo(`¿¿¿Te tocó ${POR_ID[yo].nombre}??? ¿Vos mismo?`, 1900);
+    bocina(); await globo(`¿Vos mismo?`, 1900);
     await globo('Perdón, me mareé.', 1300);
     await girar(adelante(toca, 0), 2600, suave);
   },
   async () => { // indecisa: va, vuelve, va
     const x = azar(otros(yo, toca));
     await girar(adelante(x.id, 4), 4500);
-    await globo(`${x.nombre}… mmm…`, 1300);
+    await globo(`¿${x.nombre}?`, 1300);
     const y = azar(otros(yo, toca, x.id));
     await girar(adelante(y.id, 0), 1200, suave);
     await globo('No, esperá.', 1100);
@@ -220,7 +212,7 @@ const DRAMAS = [
   },
   async () => { // fiaca
     await girar(R + 520, 1700);
-    await globo('Uf. Me da fiaca girar.', 1800);
+    await globo('Uf. Fiaca.', 1800);
     await girar(R + 40, 1400, suave);
     await globo('Bueno, va.', 900);
     await girar(adelante(toca, 4), 3800);
@@ -271,7 +263,7 @@ async function raspadita(vivo) {
   cv.style.opacity = 0; cv.style.pointerEvents = 'none';
   bocina();
   $('#m2').textContent = falso.nombre;
-  $('#raspMsg').innerHTML = `La ruleta dijo <b>${esc(POR_ID[toca].nombre)}</b>. La raspadita dice <b>${esc(falso.nombre)}</b>. Empate 1 a 1.`;
+  $('#raspMsg').innerHTML = `Ruleta: <b>${esc(POR_ID[toca].nombre)}</b>. Raspadita: <b>${esc(falso.nombre)}</b>. 1 a 1.`;
   $('#raspMsg').hidden = false; $('#btnRaspSig').hidden = false;
   await new Promise(r => $('#btnRaspSig').onclick = r);
 }
@@ -282,14 +274,14 @@ async function noticiero(vivo) {
   const t = POR_ID[toca], me = POR_ID[yo];
   const n = $('#e-noti'); n.classList.remove('on'); $('#notiSello').classList.remove('on');
   $('#notiFoto').innerHTML = cara(t); $('#zocalo').textContent = '';
-  const tit = [`Investigan a la raspadita por decir ${azar(otros(yo, toca)).nombre}`, `${me.nombre} ya está pensando qué regalar (mentira)`, 'La ruleta pide disculpas por marearse', 'Se recomienda no abrir el regalo antes de tiempo'];
+  const tit = ['Desempate en vivo', 'La raspadita se equivocó', `${me.nombre} ya sabe a quién le regala`];
   $('#notiTicker').textContent = [...tit, ...tit].join('   ·   ');
   await espera(150); n.classList.add('on'); bocina();
-  const txt = `URGENTE: A ${me.nombre.toUpperCase()} LE TOCÓ ${t.nombre.toUpperCase()}. LA RULETA TENÍA RAZÓN. LA RASPADITA, DETENIDA POR MENTIROSA.`;
+  const txt = `A ${me.nombre.toUpperCase()} LE TOCÓ ${t.nombre.toUpperCase()}. GANÓ LA RULETA.`;
   for (let i = 0; i <= txt.length; i++) {
     if (!vivo() || saltar.noti) break;
     $('#zocalo').textContent = txt.slice(0, i); if (i % 3 === 0) beep(900, 0.015, 'square', 0.025);
-    if (i === 40) { $('#notiSello').classList.add('on'); bocina(); }
+    if (i === 12) { $('#notiSello').classList.add('on'); bocina(); }
     await espera(55);
   }
   $('#zocalo').textContent = txt; $('#notiSello').classList.add('on'); $('#m3').textContent = t.nombre;
@@ -303,8 +295,8 @@ function final() {
   $('#finalCara').innerHTML = cara(t);
   $('#finalNombre').textContent = t.nombre;
   $('#finalFicha').innerHTML = `
-    <p><b>Le gusta:</b> ${t.leGusta ? esc(t.leGusta) : nada('todavía no se cargó')}</p>
-    <p><b>Ni se te ocurra regalarle:</b> ${t.noRegalar ? esc(t.noRegalar) : nada('todavía no se cargó')}</p>
+    <p><b>Le gusta:</b> ${t.leGusta ? esc(t.leGusta) : nada('a completar')}</p>
+    <p><b>No le regales:</b> ${t.noRegalar ? esc(t.noRegalar) : nada('a completar')}</p>
     <p><b>Presupuesto:</b> ${esc(EVENTO.presupuesto)} · <b>Fecha:</b> ${esc(EVENTO.fecha)}</p>`;
   $('#evidencia').innerHTML = (t.galeria || []).map((src, i) =>
     `<img src="${src}" alt="Foto de ${esc(t.nombre)}" loading="lazy" style="--r:${[-4, 3, -2, 5, -3, 2][i % 6]}deg">`).join('');
