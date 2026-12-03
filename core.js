@@ -31,7 +31,7 @@ const GENTE = [
     galeria: ['fotos/pitt/pitt-video.mp4', ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => `fotos/pitt/pitt-${n}.jpg`)] },
   { id: 'uma', nombre: 'Uma', color: '#ff4d2e', foto: 'fotos/uma/cara.jpg',
     datos: ['Tiene un gato', 'Estudia turismo', 'Se cambió de carrera (antes iba a la UADE)'],
-    ruleta: '¿Uma? No, está con su gato.', carga: 'Uma está con su gato, ya viene…',
+    ruleta: ['¿Uma? No, está con su gato.', '¿Uma? No puede, está hablando francés con la abuela.'], carga: 'Uma está con su gato, ya viene…',
     galeria: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `fotos/uma/uma-${n}.jpg`) },
   { id: 'vika', nombre: 'Vika', apodo: 'Vicky', color: '#17b3ff', foto: 'fotos/vika/cara.jpg',
     datos: ['La más religiosa del grupo', 'Buena onda'],
