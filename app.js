@@ -305,6 +305,9 @@ function final() {
     <p><b>Le gusta:</b> ${t.leGusta ? esc(t.leGusta) : nada('todavía no se cargó')}</p>
     <p><b>Ni se te ocurra regalarle:</b> ${t.noRegalar ? esc(t.noRegalar) : nada('todavía no se cargó')}</p>
     <p><b>Presupuesto:</b> ${esc(EVENTO.presupuesto)} · <b>Fecha:</b> ${esc(EVENTO.fecha)}</p>`;
+  $('#evidencia').innerHTML = (t.galeria || []).map((src, i) =>
+    `<img src="${src}" alt="Foto de ${esc(t.nombre)}" loading="lazy" style="--r:${[-4, 3, -2, 5, -3, 2][i % 6]}deg">`).join('');
+  $('#evidenciaTit').hidden = !(t.galeria || []).length;
   fanfarria(); confeti();
 }
 function confeti() {

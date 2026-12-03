@@ -12,7 +12,8 @@ const GENTE = [
   { id: 'dani', nombre: 'Dani', color: '#ff7a00', foto: null, frase: null, leGusta: null, noRegalar: null },
   { id: 'emi',  nombre: 'Emi',  color: '#9b2cff', foto: null, frase: null, leGusta: null, noRegalar: null },
   { id: 'pitt', nombre: 'Pitt', color: '#e8e000', foto: null, frase: null, leGusta: null, noRegalar: null },
-  { id: 'uma',  nombre: 'Uma',  color: '#ff4d2e', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'uma',  nombre: 'Uma',  color: '#ff4d2e', foto: 'fotos/uma/cara.jpg', frase: null, leGusta: null, noRegalar: null,
+    galeria: [1, 2, 3, 4, 5, 6].map(n => `fotos/uma/uma-${n}.jpg`) },
   { id: 'vika', nombre: 'Vika', color: '#17b3ff', foto: null, frase: null, leGusta: null, noRegalar: null },
   { id: 'vlad', nombre: 'Vlad', color: '#7bd400', foto: null, frase: null, leGusta: null, noRegalar: null },
 ];

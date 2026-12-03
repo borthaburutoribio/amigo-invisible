@@ -143,6 +143,9 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .final-nombre{font-family:"Bowlby One";font-size:clamp(56px,14vw,120px);line-height:1;margin:14px 0;color:var(--blanco);-webkit-text-stroke:4px var(--negro);paint-order:stroke fill;text-shadow:8px 8px 0 var(--azul)}
 .final-ficha{background:var(--blanco);border:var(--borde);border-radius:18px;padding:16px 20px;box-shadow:var(--sombra);text-align:left;max-width:520px;margin:0 auto 14px}
 .final-ficha p{margin:4px 0}
+.evid-tit{font-size:28px;margin-top:26px}
+.evidencia{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 6px 22px}
+.evidencia img{flex:none;width:min(62vw,230px);aspect-ratio:3/4;object-fit:cover;border:var(--borde);border-radius:12px;box-shadow:var(--sombra);transform:rotate(var(--r));scroll-snap-align:center;background:#fff}
 .final .botones{justify-content:center}
 .confeti{position:fixed;top:-20px;width:12px;height:18px;z-index:50;pointer-events:none;animation:cae linear forwards}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
