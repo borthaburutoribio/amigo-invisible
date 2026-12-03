@@ -69,10 +69,15 @@ const medio = (src, nombre, pronto) => src.endsWith('.mp4')
 const vueltas = Math.max(...GENTE.map(p => (p.galeria || []).length));
 const memes = [];
 for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) memes.push({ src: p.galeria[v], p });
-$('#heroCaras').innerHTML = memes.slice(0, 32).map((m, i) => `
-  <figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][i % 8]}deg">
-    ${medio(m.src, m.p.nombre, i < 10)}
-  </figure>`).join('');
+/* todas las fotos, en columnas que suben y bajan sin parar */
+const nCols = matchMedia('(max-width:760px)').matches ? 3 : 5;
+const cols = Array.from({ length: nCols }, () => []);
+memes.forEach((m, i) => cols[i % nCols].push({ ...m, i }));
+const tile = (m, pronto) => `<figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][m.i % 8]}deg">${medio(m.src, m.p.nombre, pronto)}</figure>`;
+$('#heroCaras').innerHTML = cols.map((c, k) => `
+  <div class="muro-col${k % 2 ? ' baja' : ''}" style="--t:${70 + k * 9}s">
+    <div class="muro-in">${c.map(m => tile(m, m.i < 12)).join('')}${c.map(m => tile(m, false)).join('')}</div>
+  </div>`).join('');
 
 const nada = t => `<span class="vacio">${t}</span>`;
 $('#fichas').innerHTML = GENTE.map((p, i) => `

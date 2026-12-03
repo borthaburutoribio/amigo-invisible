@@ -44,9 +44,14 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .hero-txt{position:relative;z-index:2}
 .bajada{font-size:clamp(17px,2vw,20px);max-width:34em;font-weight:600}
 .estado{font-weight:800;margin-top:18px;background:var(--blanco);border:3px solid var(--negro);display:inline-block;padding:6px 12px;border-radius:10px}
-.hero-caras{columns:4 110px;column-gap:14px;max-height:88svh;overflow:hidden;padding:10px 8px 0;
-  -webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
-.meme{break-inside:avoid;margin:0 0 18px;position:relative;border:var(--borde);border-radius:10px;overflow:hidden;background:#fff;box-shadow:var(--sombra);transform:rotate(var(--r))}
+.hero-caras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;height:88svh;overflow:hidden;padding:0 8px;
+  -webkit-mask-image:linear-gradient(transparent,#000 8%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 88%,transparent)}
+.muro-col{overflow:visible;min-width:0}
+.muro-in{display:flex;flex-direction:column;animation:muro var(--t) linear infinite}
+.muro-col.baja .muro-in{animation-direction:reverse}
+.hero-caras:hover .muro-in{animation-play-state:paused}
+@keyframes muro{to{transform:translateY(-50%)}}
+.meme{break-inside:avoid;margin:0 0 14px;position:relative;border:var(--borde);border-radius:10px;overflow:hidden;background:#fff;box-shadow:var(--sombra);transform:rotate(var(--r))}
 .meme img,.meme video{display:block;width:100%;height:auto}
 .meme figcaption{position:absolute;left:6px;right:6px;bottom:8px;text-align:center;font:400 clamp(13px,1.3vw,18px)/1.05 Impact,"Anton","Bowlby One",sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;overflow-wrap:anywhere}
 @keyframes flota{50%{transform:translateY(-14px) rotate(var(--r2,6deg))}}
@@ -215,7 +220,7 @@ button.ficha{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100
 
 @media(max-width:760px){
   .hero{grid-template-columns:1fr;min-height:0;padding-top:24px}
-  .hero-caras{max-height:560px;columns:2 120px}
+  .hero-caras{height:620px;grid-template-columns:repeat(3,minmax(0,1fr))}
   .pasos,.datos{grid-template-columns:1fr}
   .pasos{gap:34px}
 }
