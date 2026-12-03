@@ -42,6 +42,8 @@ button{font:inherit}
 h1{font-size:clamp(42px,6.2vw,84px);color:var(--negro)}
 h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);paint-order:stroke fill;text-shadow:6px 6px 0 var(--azul)}
 .hero-txt{position:relative;z-index:2}
+.senora{position:absolute;right:-10px;bottom:-150px;width:clamp(110px,13vw,170px);height:auto;border:2px solid #fff;border-radius:4px;box-shadow:0 8px 22px #0007;transform:rotate(8deg);animation:senora 3.5s ease-in-out infinite;cursor:pointer}
+@keyframes senora{0%,70%,100%{transform:rotate(8deg) translateY(0)}78%{transform:rotate(-6deg) translateY(-14px) scale(1.06)}86%{transform:rotate(10deg)}}
 .bajada{font-size:clamp(17px,2vw,20px);max-width:34em;font-weight:600}
 .estado{font-weight:800;margin-top:18px;background:var(--blanco);border:3px solid var(--negro);display:inline-block;padding:6px 12px;border-radius:10px}
 .hero-caras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;height:88svh;overflow:hidden;padding:0 8px;
@@ -221,6 +223,7 @@ button.ficha{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100
 
 @media(max-width:760px){
   .hero{grid-template-columns:1fr;min-height:0;padding-top:24px}
+  .senora{position:relative;right:auto;bottom:auto;display:block;margin:18px 0 0 auto;width:120px}
   .hero-caras{height:620px;grid-template-columns:repeat(2,minmax(0,1fr))}
   .pasos,.datos{grid-template-columns:1fr}
   .pasos{gap:34px}
