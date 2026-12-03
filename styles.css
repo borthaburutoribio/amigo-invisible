@@ -278,8 +278,9 @@ html{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.aparicion{animation:aparece2 2.6s forwards}}
 
 /* tele: videos que acompañan el show */
-.tele{position:fixed;left:10px;bottom:10px;z-index:40;width:clamp(130px,16vw,190px);border:3px solid var(--negro);border-radius:12px;overflow:hidden;box-shadow:var(--sombra);background:#000;cursor:pointer;transform:rotate(-3deg)}
-.tele video{display:block;width:100%;max-height:34svh;object-fit:cover}
-.tele span{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;font-weight:900;font-size:11px;text-align:center;padding:3px}
+.tele{position:fixed;left:8px;bottom:8px;z-index:40;width:clamp(78px,9vw,120px);animation:teleEntra .4s cubic-bezier(.3,1.5,.6,1);border:2px solid var(--negro);border-radius:12px;overflow:hidden;box-shadow:var(--sombra);background:#000;cursor:pointer;transform:rotate(-3deg)}
+.tele video{display:block;width:100%;max-height:20svh;object-fit:cover}
+@keyframes teleEntra{from{transform:translateY(120%) rotate(-3deg)}}
+.tele span{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;font-weight:900;font-size:9px;text-align:center;padding:3px}
 .tele.sonando span{background:#e3001b}
 .rodea figure.con-video::after{content:"🔊";position:absolute;right:6px;bottom:6px;font-size:18px;filter:drop-shadow(0 1px 2px #000)}

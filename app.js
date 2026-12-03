@@ -200,7 +200,7 @@ $('#estado').textContent = !window.SORTEO ? 'Todavía no se sorteó.'
 function ir(v) {
   document.querySelectorAll('.vista').forEach(x => x.classList.toggle('activa', x.id === 'v-' + v));
   scrollTo(0, 0);
-  if (v === 'home') { corriendo++; parar(); tele(false); }
+  if (v === 'home') { corriendo++; parar(); teleOn = false; clearTimeout(teleTimer); tele(false); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
 
@@ -247,7 +247,21 @@ $('#tele').addEventListener('click', () => {
   const t = $('#tele'), v = t.querySelector('video'); v.muted = !v.muted; if (!v.muted) v.play().catch(() => {});
   t.classList.toggle('sonando', !v.muted); t.querySelector('span').textContent = v.muted ? 'Tocá para sonido' : 'Tocá para silenciar';
 });
-const etapa = id => { document.querySelectorAll('.etapa').forEach(x => x.hidden = x.id !== 'e-' + id); tele(id !== 'final'); };
+/* la tele aparece de a ratos: 7 s sí, 9 s no (si le activaste el sonido, se queda) */
+let teleOn = false, teleTimer = null;
+function teleCiclo() {
+  clearTimeout(teleTimer); if (!teleOn) return;
+  const t = $('#tele');
+  if (t.hidden) { tele(true); teleTimer = setTimeout(teleCiclo, 7000); }
+  else if (t.classList.contains('sonando')) teleTimer = setTimeout(teleCiclo, 3000);
+  else { tele(false); teleTimer = setTimeout(teleCiclo, 9000); }
+}
+const etapa = id => {
+  document.querySelectorAll('.etapa').forEach(x => x.hidden = x.id !== 'e-' + id);
+  const on = id !== 'final';
+  if (on && !teleOn) { teleOn = true; tele(false); teleTimer = setTimeout(teleCiclo, 2500); }
+  if (!on) { teleOn = false; clearTimeout(teleTimer); tele(false); }
+};
 const otros = (...no) => GENTE.filter(p => !no.includes(p.id));
 
 async function show() {
