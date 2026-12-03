@@ -16,7 +16,8 @@ const GENTE = [
   { id: 'uma',  nombre: 'Uma',  color: '#ff4d2e', foto: 'fotos/uma/cara.jpg', frase: null, leGusta: null, noRegalar: null,
     galeria: [1, 2, 3, 4, 5, 6].map(n => `fotos/uma/uma-${n}.jpg`) },
   { id: 'vika', nombre: 'Vika', color: '#17b3ff', foto: null, frase: null, leGusta: null, noRegalar: null },
-  { id: 'vlad', nombre: 'Vlad', color: '#7bd400', foto: null, frase: null, leGusta: null, noRegalar: null },
+  { id: 'vlad', nombre: 'Vlad', apodo: 'Vladcito', color: '#7bd400', foto: 'fotos/vlad/cara.jpg', frase: null, leGusta: null, noRegalar: null,
+    galeria: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `fotos/vlad/vlad-${n}.jpg`) },
 ];
 const POR_ID = Object.fromEntries(GENTE.map(p => [p.id, p]));
 

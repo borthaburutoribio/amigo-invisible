@@ -42,6 +42,7 @@ $('#fichas').innerHTML = GENTE.map((p, i) => `
   <article class="ficha" style="--r:${[-2, 1.5, -1, 2, -1.5, 1, -2.5, 2, -1][i]}deg">
     ${cara(p)}
     <h3>${esc(p.nombre)}</h3>
+    ${p.apodo ? `<p class="apodo">alias "${esc(p.apodo)}"</p>` : ''}
     <p>${p.frase ? '“' + esc(p.frase) + '”' : nada('Frase célebre: próximamente')}</p>
   </article>`).join('');
 
