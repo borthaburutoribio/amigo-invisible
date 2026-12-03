@@ -6,10 +6,22 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ---------- sonido (sin archivos) ---------- */
 let ac = null, sonidoOn = true;
+const ctx = () => (ac = ac || new (window.AudioContext || window.webkitAudioContext)());
+/* iPhone: que suene aunque esté en silencio */
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+/* el navegador no deja sonar nada hasta que la persona toca algo: con el primer toque se destraba todo */
+function destrabar() {
+  try {
+    const c = ctx(); if (c.state !== 'running') c.resume();
+    const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
+  } catch {}
+}
+['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown', 'click'].forEach(ev => addEventListener(ev, destrabar, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
 function beep(f = 880, d = 0.04, tipo = 'square', vol = 0.06, cuando = 0) {
   if (!sonidoOn) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ctx(); if (ac.state === 'suspended') ac.resume().catch(() => {});
     const t = ac.currentTime + cuando, o = ac.createOscillator(), g = ac.createGain();
     o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
@@ -19,7 +31,7 @@ function beep(f = 880, d = 0.04, tipo = 'square', vol = 0.06, cuando = 0) {
 function glide(f1, f2, d, tipo = 'sine', vol = 0.08, cuando = 0, f3) {
   if (!sonidoOn) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ctx(); if (ac.state === 'suspended') ac.resume().catch(() => {});
     const t = ac.currentTime + cuando, o = ac.createOscillator(), g = ac.createGain();
     o.type = tipo; o.frequency.setValueAtTime(f1, t);
     if (f3) { o.frequency.exponentialRampToValueAtTime(f2, t + d / 2); o.frequency.exponentialRampToValueAtTime(f3, t + d); }
@@ -31,7 +43,7 @@ function glide(f1, f2, d, tipo = 'sine', vol = 0.08, cuando = 0, f3) {
 function ruido(d = .3, vol = .08, cuando = 0, filtro = 1200, q = 1) {
   if (!sonidoOn) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ctx(); if (ac.state === 'suspended') ac.resume().catch(() => {});
     const t = ac.currentTime + cuando, n = ac.sampleRate * d, buf = ac.createBuffer(1, n, ac.sampleRate), x = buf.getChannelData(0);
     for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
     const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -62,15 +74,31 @@ const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine',
 /* audios reales (sonidos/) */
 const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1', gato: 'sonidos/gato.mp3?v=1', cafecito: 'sonidos/cafecito.mp3?v=1', pedo: 'sonidos/pedo.mp3?v=1', amongus: 'sonidos/amongus.mp3?v=1', cano: 'sonidos/cano.mp3?v=1', papoi: 'sonidos/papoi.mp3?v=1' };
 const precarga = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => { const a = new Audio(u); a.preload = 'auto'; return [k, a]; }));
+const buffers = {};
+Object.entries(AUDIOS).forEach(([k, u]) => {
+  fetch(u).then(r => r.arrayBuffer()).then(ab => new Promise((ok, mal) => ctx().decodeAudioData(ab, ok, mal))).then(buf => { buffers[k] = buf; }).catch(() => {});
+});
+function tocarBuffer(k, c, vol, max) {
+  const x = ctx(); if (x.state !== 'running') x.resume().catch(() => {});
+  const src = x.createBufferSource(), g = x.createGain();
+  src.buffer = buffers[k]; g.gain.value = vol; src.connect(g).connect(x.destination);
+  const t = x.currentTime + c; src.start(t); if (max) src.stop(t + max);
+  return src;
+}
 function suena(k, c = 0, vol = .9, max = 0) {
   if (!sonidoOn) return;
+  if (buffers[k]) { try { tocarBuffer(k, c, vol, max); return; } catch {} }
   setTimeout(() => { try { const a = precarga[k].cloneNode(); a.volume = vol; a.play().catch(() => {}); if (max) setTimeout(() => a.pause(), max * 1000); } catch {} }, c * 1000);
 }
 const faaah = (c = 0) => suena('faaah', c);
 const gato = (c = 0) => suena('gato', c);
 let cancion = null;
-function butterfly() { if (!sonidoOn) return; parar(); cancion = precarga.butterfly.cloneNode(); cancion.volume = .9; cancion.play().catch(() => {}); }
-function parar() { if (cancion) { cancion.pause(); cancion = null; } }
+function butterfly() {
+  if (!sonidoOn) return; parar();
+  if (buffers.butterfly) { try { cancion = tocarBuffer('butterfly', 0, .9, 0); return; } catch {} }
+  cancion = precarga.butterfly.cloneNode(); cancion.volume = .9; cancion.play().catch(() => {});
+}
+function parar() { if (cancion) { try { cancion.stop ? cancion.stop() : cancion.pause(); } catch {} cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
 const ABSURDOS = [faaah, (c) => suena('gato', c), boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
 const REALES = [c => faaah(c), c => gallina(c, 2.5), c => suena('gato', c), c => suena('cafecito', c, .9, 3), c => suena('pedo', c), c => suena('cano', c), c => suena('papoi', c, .9, 3)];
@@ -235,7 +263,7 @@ $('#fLogin').addEventListener('submit', async e => {
   btn.disabled = false;
   if (!r || !POR_ID[r]) return err.textContent = 'Contraseña incorrecta.';
   err.textContent = ''; $('#passL').value = '';
-  yo = loginId; toca = r;
+  yo = loginId; toca = window.SORTEO.prueba ? azar(GENTE.filter(p => p.id !== yo)).id : r;
   ir('show'); show();
 });
 
@@ -497,7 +525,7 @@ async function raspadita(vivo) {
 
 /* 4. tiro al pato (arreglado: al que te toca no lo podés bajar) */
 async function tiroAlPato(vivo) {
-  etapa('tiro'); saltar.tiro = false; $('#e-tiro .saltar').hidden = false;
+  etapa('tiro'); saltar.tiro = false;
   const t = POR_ID[toca], feria = $('#feria'), cont = $('#patos');
   $('#tiroFin').hidden = true; $('#btnTiroSig').hidden = true; $('#tiroNota').hidden = false;
   const blancos = GENTE.filter(p => p.id !== yo);
@@ -548,11 +576,11 @@ async function tiroAlPato(vivo) {
   fin = true; if (!vivo()) return;
   // los que quedaron se caen solos; queda el que te toca
   patos.forEach(p => { if (p.vivo && p.id !== toca) { p.vivo = false; p.el.classList.add('cae'); } });
-  const g = patos.find(p => p.id === toca); g.el.classList.add('ganador');
+  const g = patos.find(p => p.id === toca); g.el.classList.add('escapa');
   $('#tiroNota').hidden = true;
-  $('#tiroFin').innerHTML = `${cara(t)}<b>${esc(t.nombre)}</b><span>No lo pudiste bajar. Gana 2 a 1.</span>`;
-  $('#tiroFin').hidden = false; suena('amongus'); $('#e-tiro .saltar').hidden = true;
-  $('#m3').textContent = t.nombre;
+  $('#tiroFin').innerHTML = `<b>Uno se te escapó.</b><span>El resultado, en la próxima pantalla.</span>`;
+  $('#tiroFin').hidden = false; suena('amongus');
+  $('#m3').textContent = '?';
   $('#btnTiroSig').hidden = false;
   await Promise.race([new Promise(r => $('#btnTiroSig').onclick = r), new Promise(r => { const i = setInterval(() => { if (!vivo()) { clearInterval(i); r(); } }, 300); })]);
 }

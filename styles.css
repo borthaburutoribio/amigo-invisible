@@ -284,3 +284,8 @@ html{overflow-x:clip}
 .tele span{display:none}
 .tele.sonando span{background:#e3001b}
 .rodea figure.con-video::after{content:"🔊";position:absolute;right:6px;bottom:6px;font-size:18px;filter:drop-shadow(0 1px 2px #000)}
+/* el pato que te toca se va volando: no se ve la cara hasta el final */
+.pato.escapa{transform:translateY(-140vh) rotate(-25deg);opacity:0;transition:transform 1.6s cubic-bezier(.5,0,.8,.4),opacity 1.6s;pointer-events:none}
+/* el botón para seguir siempre a la vista: se queda pegado abajo mientras haga falta */
+.etapa .btn-grande{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30}
+.tele{bottom:calc(92px + env(safe-area-inset-bottom))}
