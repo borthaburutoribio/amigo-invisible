@@ -60,13 +60,16 @@ const scratch = (c = 0) => { ruido(.12, .12, c, 900, 4); ruido(.1, .12, c + .13,
 const pop = (c = 0) => glide(1500, 300, .07, 'sine', .1, c);
 const grillos = (c = 0) => { for (let i = 0; i < 8; i++) beep(4200, .03, 'sine', .03, c + i * .09 + (i > 3 ? .4 : 0)); };
 /* audios reales (sonidos/) */
-const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1' };
+const AUDIOS = { faaah: 'sonidos/faaah.mp3?v=1', gallina: 'sonidos/gallina.mp3?v=1', butterfly: 'sonidos/butterfly.mp3?v=1' };
 const precarga = Object.fromEntries(Object.entries(AUDIOS).map(([k, u]) => { const a = new Audio(u); a.preload = 'auto'; return [k, a]; }));
 function suena(k, c = 0, vol = .9, max = 0) {
   if (!sonidoOn) return;
   setTimeout(() => { try { const a = precarga[k].cloneNode(); a.volume = vol; a.play().catch(() => {}); if (max) setTimeout(() => a.pause(), max * 1000); } catch {} }, c * 1000);
 }
 const faaah = (c = 0) => suena('faaah', c);
+let cancion = null;
+function butterfly() { if (!sonidoOn) return; parar(); cancion = precarga.butterfly.cloneNode(); cancion.volume = .9; cancion.play().catch(() => {}); }
+function parar() { if (cancion) { cancion.pause(); cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
 const ABSURDOS = [faaah, boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
@@ -167,7 +170,7 @@ $('#estado').textContent = !window.SORTEO ? 'Todavía no se sorteó.'
 function ir(v) {
   document.querySelectorAll('.vista').forEach(x => x.classList.toggle('activa', x.id === 'v-' + v));
   scrollTo(0, 0);
-  if (v === 'home') { corriendo++; }
+  if (v === 'home') { corriendo++; parar(); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
 
@@ -204,7 +207,7 @@ const etapa = id => document.querySelectorAll('.etapa').forEach(x => x.hidden = 
 const otros = (...no) => GENTE.filter(p => !no.includes(p.id));
 
 async function show() {
-  const run = ++corriendo;
+  parar(); const run = ++corriendo;
   const vivo = () => run === corriendo;
   $('#marcador').hidden = true; ['m1', 'm2', 'm3'].forEach(m => $('#' + m).textContent = '–');
   await carga(vivo); if (!vivo()) return;
@@ -413,7 +416,7 @@ function final() {
   $('#finalFicha').hidden = !$('#finalFicha').textContent.trim();
   rodear($('#evidencia'), t.galeria || [], t.nombre);
   fanfarria(); confeti(); aplausos(.4); bocinazo(.2); faaah(.8); for (let i = 0; i < 7; i++) setTimeout(absurdo, 1300 + i * 550);
-  gallina(5.5, 4);
+  setTimeout(butterfly, 1500);
 }
 function confeti() {
   const cols = ['#ffe600', '#c6ff00', '#2b3cff', '#ff2e88', '#fff'];
