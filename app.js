@@ -73,7 +73,10 @@ function butterfly() { if (!sonidoOn) return; parar(); cancion = precarga.butter
 function parar() { if (cancion) { cancion.pause(); cancion = null; } }
 const gallina = (c = 0, max = 3.5) => suena('gallina', c, .8, max);
 const ABSURDOS = [faaah, (c) => suena('gato', c), boing, silbato, pedorreta, pato, resorte, caida, ohh, vineBoom, caño, bonk, bocinazo, trombon, scratch, pop, grillos];
-const absurdo = () => azar(ABSURDOS)();
+const REALES = [c => faaah(c), c => gallina(c, 2.5), c => suena('gato', c)];
+let ultimoReal = -1;
+const real = (c = 0) => { let i; do i = Math.floor(Math.random() * REALES.length); while (i === ultimoReal); ultimoReal = i; REALES[i](c); };
+const absurdo = () => Math.random() < .6 ? real() : azar(ABSURDOS)();
 const tick = () => beep(1200 + Math.random() * 300, 0.03);
 const bocina = () => { beep(140, 0.35, 'sawtooth', 0.08); beep(110, 0.35, 'sawtooth', 0.08, 0.05); };
 const fanfarria = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, 0.18, 'triangle', 0.09, i * 0.13));
@@ -81,7 +84,9 @@ $('#sonido').addEventListener('click', e => {
   sonidoOn = !sonidoOn; if (!sonidoOn) parar(); e.currentTarget.setAttribute('aria-pressed', sonidoOn); e.currentTarget.textContent = 'Sonido: ' + (sonidoOn ? 'sí' : 'no');
 });
 
-$('#senora').addEventListener('pointerenter', () => { faaah(); });
+
+/* tocás una foto (portada, perfil o final) y suena algo */
+document.addEventListener('click', e => { if (e.target.closest('.meme, .rodea figure, .senora')) { real(); const p = GENTE.find(x => e.target.closest('figure, img')?.querySelector?.('img,video')?.getAttribute('alt') === x.nombre || e.target.getAttribute?.('alt') === x.nombre); if (p?.dichos) burbuja(p); } });
 document.addEventListener('pointerdown', e => { if (e.target.closest('button,.btn')) azar([pop, bonk, vineBoom, boing, scratch])(); });
 
 /* ---------- inicio ---------- */
@@ -98,9 +103,13 @@ for (let v = 0; v < vueltas; v++) for (const p of GENTE) if (p.galeria?.[v]) mem
 memes.splice(6, 0, { src: 'fotos/extra/senora.jpg', p: { nombre: 'Señora random' } });
 const esCelu = matchMedia('(max-width:760px)').matches;
 const nCols = esCelu ? 3 : 5;
-if (esCelu) for (let i = memes.length - 1; i >= 0; i--) if (memes[i].src.endsWith('.mp4')) memes.splice(i, 1); // en celu, sin videos en el muro
+const videos = memes.filter(m => m.src.endsWith('.mp4'));
+for (let i = memes.length - 1; i >= 0; i--) if (memes[i].src.endsWith('.mp4')) memes.splice(i, 1);
 const cols = Array.from({ length: nCols }, () => []);
 memes.forEach((m, i) => cols[i % nCols].push({ ...m, i }));
+/* los 3 videos arriba de todo, en columnas distintas: es lo primero que se ve al entrar */
+const colVideo = esCelu ? [0, 1, 2] : [0, 2, 4];
+videos.forEach((v, k) => cols[colVideo[k % colVideo.length]].splice(1, 0, { ...v, i: k }));
 const mini = src => src.replace(/\/([^/]+\.jpg)$/, '/mini/$1');
 const tile = (m, pronto) => `<figure class="meme" style="--r:${[-5, 3, -2, 6, -4, 2, -6, 4][m.i % 8]}deg">${medio(mini(m.src), m.p.nombre, pronto)}</figure>`;
 $('#heroCaras').innerHTML = cols.map((c, k) => `
@@ -145,17 +154,17 @@ function abrirPerfil(id) {
   $('#perfilApodo').textContent = p.apodo || ''; $('#perfilApodo').hidden = !p.apodo;
   el.hidden = false; document.body.style.overflow = 'hidden';
   rodear($('#perfilFotos'), p.galeria || [], p.nombre);
-  if (p.dichos) setTimeout(() => burbuja(p), 700);
-  Math.random() < .35 ? gallina(0, 2.5) : vineBoom(); $('#perfilCerrar').focus();
+  if (p.dichos) setTimeout(() => burbuja(p), 900);
+  real(); $('#perfilCerrar').focus();
 }
-function cerrarPerfil() { $('#perfil').hidden = true; $('#perfilFotos').innerHTML = ''; document.body.style.overflow = ''; }
+function cerrarPerfil() { if (!$('#perfil').hidden) azar([vineBoom, bonk, caida])(); $('#perfil').hidden = true; $('#perfilFotos').innerHTML = ''; document.body.style.overflow = ''; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-perfil]'); if (b) abrirPerfil(b.dataset.perfil); });
 $('#perfilCerrar').addEventListener('click', cerrarPerfil);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#perfil').hidden) cerrarPerfil(); });
 
 /* frases que van saliendo por los costados */
 const HABLAN = GENTE.filter(p => p.dichos && p.dichos.length);
-function burbuja(p = azar(HABLAN)) {
+function burbuja(p = azar(HABLAN), conRuido = false) {
   if (!p) return;
   const b = document.createElement('div'), izq = Math.random() < .5;
   b.className = 'burbuja ' + (izq ? 'izq' : 'der');
@@ -163,7 +172,7 @@ function burbuja(p = azar(HABLAN)) {
   b.style.setProperty('--r', (Math.random() * 10 - 5).toFixed(1) + 'deg');
   b.innerHTML = `${cara(p)}<span>${esc(azar(p.dichos))}</span>`;
   $('#burbujas').appendChild(b); setTimeout(() => b.remove(), 3400);
-  if (ac) { azar([vineBoom, bonk, pato, boing])(); }
+  if (conRuido) real();
 }
 setInterval(() => { if (!document.hidden && $('#perfil').hidden && $('#v-login:not(.activa)') && $('#burbujas').childElementCount < 2) burbuja(); }, 2600);
 
@@ -420,7 +429,7 @@ function final() {
     ${t.noRegalar ? `<p><b>No le regales:</b> ${esc(t.noRegalar)}</p>` : ''}`;
   $('#finalFicha').hidden = !$('#finalFicha').textContent.trim();
   rodear($('#evidencia'), t.galeria || [], t.nombre);
-  fanfarria(); confeti(); aplausos(.4); bocinazo(.2); faaah(.8); for (let i = 0; i < 7; i++) setTimeout(absurdo, 1300 + i * 550);
+  fanfarria(); confeti(); aplausos(.4); bocinazo(.2); faaah(.8); 
   setTimeout(butterfly, 1500);
 }
 function confeti() {

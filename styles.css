@@ -49,6 +49,8 @@ h1 span{display:block;color:var(--blanco);-webkit-text-stroke:3px var(--negro);p
 .hero-caras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;height:88svh;overflow:hidden;padding:0 8px;
   -webkit-mask-image:linear-gradient(transparent,#000 8%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 88%,transparent)}
 .muro-col{overflow:visible;min-width:0}
+.meme,.rodea figure{cursor:pointer}
+.meme:active,.rodea figure:active{filter:brightness(1.2)}
 .muro-in{display:flex;flex-direction:column;animation:muro var(--t) linear infinite;will-change:transform;backface-visibility:hidden}
 .muro-col.baja .muro-in{animation-direction:reverse}
 .hero-caras:hover .muro-in{animation-play-state:paused}
@@ -223,7 +225,7 @@ button.ficha{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100
 @media(max-width:760px){
   .hero{grid-template-columns:1fr;min-height:0;padding-top:24px}
   .senora{right:6px;bottom:-70px;width:96px;z-index:3}
-  .hero-caras{height:520px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 4px}
+  .hero-caras{-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent);height:520px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 4px}
   .meme{margin-bottom:10px;border-width:3px;box-shadow:3px 3px 0 var(--negro)}
   .burbuja{font-size:13px;padding:3px 10px 3px 3px;gap:6px;max-width:72vw;box-shadow:2px 2px 0 var(--negro);border-width:2px}
   .burbuja.der{padding:3px 3px 3px 10px}
@@ -232,6 +234,8 @@ button.ficha{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100
   .rondas{gap:8px;flex-wrap:nowrap}
   .rondas li{min-width:0;flex:1;padding:8px 4px;font-size:14px}
   .rondas b{font-size:30px}
+  .noti-cand .cara{width:92px}
+  .noti-gana{font-size:22px;border-width:3px}
   .rodea img,.rodea video{border-width:1.5px}
   .pasos,.datos{grid-template-columns:1fr}
   .pasos{gap:34px}
